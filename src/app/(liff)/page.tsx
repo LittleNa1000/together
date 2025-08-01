@@ -16,11 +16,6 @@ export default function Dashboard() {
       bank: "TrueMoney",
       number: "089-xxx-xxxx",
     },
-    {
-      id: 2,
-      bank: "PromptPay",
-      number: "089-yyy-yyyy",
-    },
   ];
 
   // Mock data for family members
@@ -62,13 +57,13 @@ export default function Dashboard() {
     "bg-pink-400",
   ];
 
-  const { liff } = useLiff();
+  const { liff, lineProfile } = useLiff();
 
   const redirectToTrueWallet = () => {
     // Handle binding TrueWallet account
     console.log("Binding TrueWallet account...");
     liff?.openWindow({
-      url: "https://f857df2f6d7d.ngrok-free.app/truewallet/bind",
+      url: `https://81cf1ec2bee8.ngrok-free.app/truewallet/bind?userId=${lineProfile?.userId}&name=${encodeURIComponent(lineProfile?.displayName ?? "")}`,
       external: true,
     });
   };
@@ -82,7 +77,7 @@ export default function Dashboard() {
             <div className="h-6 w-6 rounded-full bg-white opacity-80"></div>
           </div>
           <span className="text-lg font-bold text-red-500">
-            TOGETHER {liff?.isLoggedIn() ? "logged" : "not logged"}
+            TOGETHER {liff?.isLoggedIn() ? "✅" : "❌"}
           </span>
         </div>
         <Button className="flex items-center gap-2 rounded-full bg-purple-600 px-4 py-2 text-sm text-white hover:bg-purple-700">

@@ -1,9 +1,13 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Button } from "~/components/ui/button";
 import { ArrowRight } from "lucide-react";
+import type { LocalWallet } from "~/lib/types";
+import { localStorageUtil } from "~/lib/localStorage";
+import { useSearchParams } from "next/navigation";
+import createWallet from "~/server/actions/createWallet";
 
 const TrueWalletLogo = () => (
   <div className="flex items-center">
@@ -25,7 +29,28 @@ const TogetherLogo = () => (
 );
 
 export default function BindTrueWalletAccount() {
-  const onClickBindTrueWallet = () => {
+  const [localWallet, setLocalWallet] = useState<LocalWallet | null>(null);
+  const searchParams = useSearchParams();
+
+  useEffect(() => {
+    const wallet = localStorageUtil.get<LocalWallet>("trueWallet");
+    setLocalWallet(wallet);
+  }, []);
+
+  const onClickBindTrueWallet = async () => {
+    const userId = searchParams.get("userId");
+
+    if (!localWallet || !userId) {
+      console.error("Invalid input");
+      return;
+    }
+    await createWallet(
+      localWallet.number,
+      localWallet.name,
+      localWallet.provider,
+      userId,
+    );
+
     window.location.href = "https://line.me/R/oaMessage/%40435qxjob";
   };
 
@@ -49,7 +74,9 @@ export default function BindTrueWalletAccount() {
                 <div className="font-semibold text-gray-900">
                   TrueMoney Wallet
                 </div>
-                <div className="text-sm text-gray-600">089-xxx-xxxx</div>
+                <div className="text-sm text-gray-600">
+                  {localWallet?.number}
+                </div>
               </div>
             </div>
 
@@ -61,7 +88,9 @@ export default function BindTrueWalletAccount() {
               <TogetherLogo />
               <div className="mt-3 text-center">
                 <div className="font-semibold text-gray-900">ToGether</div>
-                <div className="text-sm text-gray-600">Little</div>
+                <div className="text-sm text-gray-600">
+                  {searchParams.get("name")}
+                </div>
               </div>
             </div>
           </div>

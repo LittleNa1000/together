@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { usePathname } from "next/navigation";
+import findOrCreateUser from "~/server/actions/findOrCreateUser";
 
 interface LiffContextProps {
   liff: Liff | null;
@@ -46,8 +47,6 @@ export default function Layout({ children }: { children: ReactNode }) {
             "NEXT_PUBLIC_LIFF_ID is not defined in the environment variables.",
           );
 
-        if (pathname.includes("/truewallet")) return;
-
         await liff.init({ liffId: process.env.NEXT_PUBLIC_LIFF_ID });
         setLiffObject(liff);
 
@@ -62,7 +61,7 @@ export default function Layout({ children }: { children: ReactNode }) {
           }
           liff.login();
         } else {
-          console.log("User is already logged in, decoding access token...");
+          console.log("User is already logged in");
           const accessToken = liff.getAccessToken();
           if (!accessToken) throw new Error("Access Token is null.");
           setAccessToken(accessToken);
@@ -75,14 +74,7 @@ export default function Layout({ children }: { children: ReactNode }) {
               statusMessage: lineProfile.statusMessage,
             });
 
-            // const user = await fetchUserData(accessToken);
-            // if (!user) {
-            //   const newUser = await createUser(accessToken, {
-            //     displayName: lineProfile.displayName,
-            //     pictureUrl: lineProfile.pictureUrl,
-            //     userId: lineProfile.userId,
-            //   });
-            // }
+            const user = await findOrCreateUser(lineProfile);
           } catch (err) {
             console.error("Error user authentication:", err);
           }
@@ -95,7 +87,7 @@ export default function Layout({ children }: { children: ReactNode }) {
       }
     };
 
-    // if (pathname !== "/register") return;
+    if (pathname.includes("/truewallet")) return;
     void initLiff();
   }, [pathname]);
 

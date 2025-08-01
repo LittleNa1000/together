@@ -1,6 +1,18 @@
-import { clsx, type ClassValue } from "clsx"
-import { twMerge } from "tailwind-merge"
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
 
 export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs))
+  return twMerge(clsx(inputs));
+}
+
+export function generatePhoneNumber(): string {
+  const digits = Array.from({ length: 8 }, () =>
+    Math.floor(Math.random() * 10),
+  ).join("");
+
+  const areaCode = digits.slice(0, 2);
+  const firstPart = digits.slice(2, 5);
+  const secondPart = digits.slice(5, 9);
+
+  return `0${areaCode}-${firstPart}-${secondPart}`;
 }

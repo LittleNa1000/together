@@ -56,7 +56,7 @@ model Invite {
 }
 
 model Wallet {
-  walletId  String   @id
+  walletId  String   @id @default(uuid())
   number    String
   name      String
   provider  String
