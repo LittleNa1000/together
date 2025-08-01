@@ -1,6 +1,12 @@
 "use client";
 import { liff, type Liff } from "@line/liff";
-import { useState, useEffect, createContext, useContext, type ReactNode } from "react";
+import {
+  useState,
+  useEffect,
+  createContext,
+  useContext,
+  type ReactNode,
+} from "react";
 import { usePathname } from "next/navigation";
 
 interface LiffContextProps {
@@ -36,7 +42,11 @@ export default function Layout({ children }: { children: ReactNode }) {
     const initLiff = async () => {
       try {
         if (!process.env.NEXT_PUBLIC_LIFF_ID)
-          throw new Error("NEXT_PUBLIC_LIFF_ID is not defined in the environment variables.");
+          throw new Error(
+            "NEXT_PUBLIC_LIFF_ID is not defined in the environment variables.",
+          );
+
+        if (pathname.includes("/truewallet")) return;
 
         await liff.init({ liffId: process.env.NEXT_PUBLIC_LIFF_ID });
         setLiffObject(liff);
@@ -96,7 +106,8 @@ export default function Layout({ children }: { children: ReactNode }) {
         liffError,
         lineProfile,
         accessToken,
-      }}>
+      }}
+    >
       {children}
     </LiffContext.Provider>
   );
