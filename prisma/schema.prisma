@@ -11,46 +11,60 @@ datasource db {
 }
 
 model User {
-  userId        String    @id
+  userId        String   @id
   displayName   String
   pictureUrl    String?
   statusMessage String?
-  groupId       String?                  // FK to Group
+  groupId       String? // FK to Group
   limit         Float
   role          String
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
-  group         Group?    @relation(fields: [groupId], references: [groupId])
-  invites       Invite[]  // One-to-many: User -> Invites
+  group   Group?   @relation(fields: [groupId], references: [groupId])
+  invites Invite[] // One-to-many: User -> Invites
+  wallets Wallet[] // One-to-many: User -> Wallets
 
-  @@index([groupId])      // Index for faster lookups by group
+  @@index([groupId]) // Index for faster lookups by group
 }
 
 model Group {
-  groupId     String   @id
-  name        String
-  pictureUrl  String?
-  count       Int?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  users       User[]   // One-to-many: Group -> Users
-  invites     Invite[] // One-to-many: Group -> Invites
-}
-
-model Invite {
-  groupId    String
-  userId     String
-  limit      Float
+  groupId    String   @id
+  name       String
+  pictureUrl String?
+  count      Int?
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 
-  user       User     @relation(fields: [userId], references: [userId])
-  group      Group    @relation(fields: [groupId], references: [groupId])
+  users   User[] // One-to-many: Group -> Users
+  invites Invite[] // One-to-many: Group -> Invites
+}
+
+model Invite {
+  groupId   String
+  userId    String
+  limit     Float
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user  User  @relation(fields: [userId], references: [userId])
+  group Group @relation(fields: [groupId], references: [groupId])
 
   @@id([groupId, userId])
   @@index([groupId])
   @@index([userId])
 }
 
+model Wallet {
+  walletId  String   @id
+  number    String
+  name      String
+  provider  String
+  userId    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [userId])
+
+  @@index([userId])
+}
