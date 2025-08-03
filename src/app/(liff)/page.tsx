@@ -72,7 +72,7 @@ export default function Dashboard() {
     // Handle binding TrueWallet account
     console.log("Binding TrueWallet account...");
     liff?.openWindow({
-      url: `https://81cf1ec2bee8.ngrok-free.app/truewallet/bind?userId=${lineProfile?.userId}&name=${encodeURIComponent(lineProfile?.displayName ?? "")}`,
+      url: `https://838713a77b88.ngrok-free.app/truewallet/bind?userId=${lineProfile?.userId}&name=${encodeURIComponent(lineProfile?.displayName ?? "")}`,
       external: true,
     });
   };

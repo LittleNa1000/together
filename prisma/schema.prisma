@@ -21,9 +21,10 @@ model User {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
-  group   Group?   @relation(fields: [groupId], references: [groupId])
-  invites Invite[] // One-to-many: User -> Invites
-  wallets Wallet[] // One-to-many: User -> Wallets
+  group                Group?        @relation(fields: [groupId], references: [groupId])
+  invites              Invite[] // One-to-many: User -> Invites
+  wallets              Wallet[] // One-to-many: User -> Wallets
+  approvedTransactions Transaction[] @relation("ApprovedTransactions")
 
   @@index([groupId]) // Index for faster lookups by group
 }
@@ -67,4 +68,20 @@ model Wallet {
   user User @relation(fields: [userId], references: [userId])
 
   @@index([userId])
+}
+
+model Transaction {
+  transactionId String   @id @default(uuid()) // UUID PK
+  amount        Float // Or Decimal for money
+  from          String
+  to            String
+  provider      String // e.g., "TrueWallet", "PromptPay"
+  status        String
+  approvedBy    String? // FK to User.userId, optional
+  device        String // Optional device info
+  location      String // Optional location info
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  approvedUser User? @relation("ApprovedTransactions", fields: [approvedBy], references: [userId])
 }
