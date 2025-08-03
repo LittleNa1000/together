@@ -7,16 +7,27 @@ import Image from "next/image";
 import "swiper/css";
 import "swiper/css/pagination";
 import { useLiff } from "~/providers/liff-provider";
+import { useEffect, useState } from "react";
+import findWalletsByUserId from "~/server/actions/findWalletsByUserId";
+import type { Wallet } from "@prisma/client";
 
 export default function Dashboard() {
-  // Mock data for wallets
-  const wallets = [
-    {
-      id: 1,
-      bank: "TrueMoney",
-      number: "089-xxx-xxxx",
-    },
-  ];
+  const [wallets, setWallets] = useState<Wallet[]>([]);
+  const { liff, lineProfile } = useLiff();
+
+  useEffect(() => {
+    const fetchWallets = async (userId: string) => {
+      try {
+        const walletsData = await findWalletsByUserId(userId);
+        setWallets(walletsData);
+      } catch (error) {
+        console.error("Error fetching wallets:", error);
+      }
+    };
+    if (lineProfile) {
+      void fetchWallets(lineProfile.userId);
+    }
+  }, [lineProfile]);
 
   // Mock data for family members
   const familyMembers = [
@@ -56,8 +67,6 @@ export default function Dashboard() {
     "bg-blue-400",
     "bg-pink-400",
   ];
-
-  const { liff, lineProfile } = useLiff();
 
   const redirectToTrueWallet = () => {
     // Handle binding TrueWallet account
@@ -105,13 +114,13 @@ export default function Dashboard() {
             className="wallet-swiper"
           >
             {wallets.map((wallet) => (
-              <SwiperSlide key={wallet.id}>
+              <SwiperSlide key={wallet.walletId}>
                 <div className="flex items-center gap-3 rounded-xl bg-gray-50 p-4">
                   <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-to-r from-red-500 to-orange-500">
                     <span className="text-xs font-bold text-white">W</span>
                   </div>
                   <div>
-                    <p className="font-medium text-gray-800">บัตรเดบิต โจดี</p>
+                    <p className="font-medium text-gray-800">{wallet.name}</p>
                     <p className="text-sm text-gray-600">{wallet.number}</p>
                   </div>
                 </div>
