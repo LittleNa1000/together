@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
@@ -16,6 +16,11 @@ import {
 } from "~/components/ui/form";
 import { Wallet, ArrowUp } from "lucide-react";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { UAParser } from "ua-parser-js";
+import createTransaction from "~/server/actions/createTransaction";
+import { localStorageUtil } from "~/lib/localStorage";
+import type { LocalWallet } from "~/lib/types";
+import { useRouter } from "next/navigation";
 
 // Zod schema for form validation
 const transferSchema = z.object({
@@ -41,27 +46,19 @@ const transferSchema = z.object({
 
 type TransferFormData = z.infer<typeof transferSchema>;
 
-function collect() {
-  // Location
-  if (navigator.geolocation) {
-    navigator.geolocation.getCurrentPosition((pos) => {
-      console.log("Approx Location:", pos.coords);
-    });
-  }
-
-  // Device Info
-  console.log("Device Info:", {
-    ua: navigator.userAgent,
-    platform: navigator.platform,
-    screen: {
-      w: window.innerWidth,
-      h: window.innerHeight,
-    },
+async function getCoords(): Promise<GeolocationPosition> {
+  return new Promise((resolve, reject) => {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(resolve, reject);
+    } else {
+      reject(new Error("Geolocation is not supported"));
+    }
   });
 }
 
 export default function TransferMoneyPage() {
-  const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const router = useRouter();
 
   const form = useForm<TransferFormData>({
     resolver: zodResolver(transferSchema),
@@ -75,8 +72,24 @@ export default function TransferMoneyPage() {
     setIsSubmitting(true);
 
     try {
-      console.log("Transfer data:", data);
-      collect();
+      const wallet = localStorageUtil.get<LocalWallet>("trueWallet");
+      if (!wallet) throw new Error("Wallet not found");
+
+      const { coords } = await getCoords();
+      const parser = new UAParser(navigator.userAgent);
+
+      const transaction = await createTransaction(
+        parseFloat(data.amount),
+        wallet.number,
+        data.phoneNumber,
+        wallet.provider,
+        "pending",
+        parser.getDevice().model ?? "unknown",
+        `${coords.latitude}, ${coords.longitude}`,
+      );
+
+      router.push("/truewallet/transaction/" + transaction.transactionId);
+
       form.reset();
     } catch (error) {
       console.error("Transfer failed:", error);
