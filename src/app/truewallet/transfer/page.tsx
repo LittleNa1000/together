@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import * as z from "zod";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
@@ -17,44 +16,15 @@ import {
 import { Wallet, ArrowUp } from "lucide-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { UAParser } from "ua-parser-js";
-import createTransaction from "~/server/actions/createTransaction";
 import { localStorageUtil } from "~/lib/localStorage";
 import type { LocalWallet } from "~/lib/types";
 import { useRouter } from "next/navigation";
-
-// Zod schema for form validation
-const transferSchema = z.object({
-  phoneNumber: z
-    .string()
-    .min(1, "Phone number is required")
-    .regex(
-      /^0\d{2}-\d{3}-\d{4}$/,
-      "Phone number must be in format 0xx-xxx-xxxx",
-    ),
-  amount: z
-    .string()
-    .min(1, "Amount is required")
-    .refine((val) => {
-      const num = parseFloat(val);
-      return !isNaN(num) && num > 0;
-    }, "Amount must be a positive number")
-    .refine((val) => {
-      const num = parseFloat(val);
-      return num <= 1000; // Current wallet balance
-    }, "Insufficient balance in wallet"),
-});
+import { getCoords } from "~/lib/utils";
+import { transferSchema } from "~/lib/schemas";
+import type z from "zod";
+import flagAndCreateTransaction from "~/server/actions/flagAndCreateTransaction";
 
 type TransferFormData = z.infer<typeof transferSchema>;
-
-async function getCoords(): Promise<GeolocationPosition> {
-  return new Promise((resolve, reject) => {
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(resolve, reject);
-    } else {
-      reject(new Error("Geolocation is not supported"));
-    }
-  });
-}
 
 export default function TransferMoneyPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -65,6 +35,7 @@ export default function TransferMoneyPage() {
     defaultValues: {
       phoneNumber: "",
       amount: "",
+      message: "",
     },
   });
 
@@ -78,14 +49,15 @@ export default function TransferMoneyPage() {
       const { coords } = await getCoords();
       const parser = new UAParser(navigator.userAgent);
 
-      const transaction = await createTransaction(
+      const transaction = await flagAndCreateTransaction(
         parseFloat(data.amount),
         wallet.number,
         data.phoneNumber,
         wallet.provider,
         "pending",
-        parser.getDevice().model ?? "unknown",
         `${coords.latitude}, ${coords.longitude}`,
+        parser.getDevice().model,
+        data.message,
       );
 
       router.push("/truewallet/transaction/" + transaction.transactionId);
@@ -180,6 +152,26 @@ export default function TransferMoneyPage() {
                               className="h-12 pl-8 text-lg"
                             />
                           </div>
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="message"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-sm text-gray-600">
+                          Message (Optional)
+                        </FormLabel>
+                        <FormControl>
+                          <Input
+                            {...field}
+                            placeholder="Enter a message to the receiver"
+                            className="h-12 text-lg"
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
