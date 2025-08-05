@@ -6,7 +6,11 @@ const client = new messagingApi.MessagingApiClient({
   channelAccessToken: process.env.LINE_CHANNEL_ACCESS_TOKEN ?? "",
 });
 
-export const replyText = async (replyToken: string, text: string) => {
+export const replyText = async (
+  replyToken: string,
+  text: string,
+  quoteToken?: string,
+) => {
   const sentMessages = await client
     .replyMessage({
       replyToken,
@@ -14,6 +18,7 @@ export const replyText = async (replyToken: string, text: string) => {
         {
           type: "text",
           text,
+          quoteToken,
         },
       ],
     })

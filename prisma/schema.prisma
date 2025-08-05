@@ -82,6 +82,7 @@ model Transaction {
   approvedBy    String? // FK to User.userId, optional
   device        String? // Optional device info
   location      String // Optional location info
+  quoteToken    String? // Optional quote token for LINE reply
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
