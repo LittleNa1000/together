@@ -10,15 +10,13 @@ import findTransactionById from "~/server/actions/findTransactionById";
 import { type Transaction } from "@prisma/client";
 
 const TransactionApprovalPage = () => {
-  const [transaction, setTransaction] = useState<Transaction>();
-  const [dots, setDots] = useState("");
+  const [transaction, setTransaction] = useState<Transaction | null>(null);
   const { id } = useParams<{ id: string }>();
 
-  // Animate loading dots
   useEffect(() => {
     async function fetchTransaction() {
       const transactionData = await findTransactionById(id);
-      setTransaction(transactionData ?? undefined);
+      setTransaction(transactionData);
     }
 
     void fetchTransaction();
@@ -27,17 +25,18 @@ const TransactionApprovalPage = () => {
   useEffect(() => {
     if (!transaction || transaction.status !== "pending") return;
     const interval = setInterval(() => {
-      void findTransactionById(id, true).then((transactionData) => {
-        if (transactionData?.status === transaction.status) return;
-        setTransaction((prev) =>
-          prev && transactionData
-            ? { ...prev, status: transactionData.status }
-            : prev,
-        );
-      });
+      void pollTransactionStatus(transaction);
     }, 2000);
     return () => clearInterval(interval);
   }, [transaction]);
+
+  const pollTransactionStatus = async (transaction: Transaction) => {
+    const latestData = await findTransactionById(id, true);
+    if (latestData?.status === transaction.status) return;
+    setTransaction((prev) =>
+      prev && latestData ? { ...prev, status: latestData.status } : prev,
+    );
+  };
 
   const getStatusIcon = () => {
     switch (transaction?.status) {
@@ -55,9 +54,9 @@ const TransactionApprovalPage = () => {
   const getStatusText = () => {
     switch (transaction?.status) {
       case "pending":
-        return `Waiting for approval${dots}`;
+        return `Waiting for approval`;
       case "approved":
-        return "Transaction Approved";
+        return "Transaction Completed";
       case "rejected":
         return "Transaction Rejected";
       default:
@@ -109,12 +108,12 @@ const TransactionApprovalPage = () => {
               </h2>
               {transaction?.status === "pending" && (
                 <p className="text-sm text-gray-500">
-                  Please wait while we process your transaction
+                  Your transaction is protected by Together
                 </p>
               )}
               {transaction?.status === "approved" && (
                 <p className="text-sm text-green-600">
-                  Your transaction has been successfully approved
+                  Your transaction has been successfully completed
                 </p>
               )}
               {transaction?.status === "rejected" && (
@@ -201,6 +200,11 @@ const TransactionApprovalPage = () => {
             )}
           </CardContent>
         </Card>
+
+        <div className="mt-6 text-center">
+          Together, your family’s finances <br />
+          always stay safe.
+        </div>
 
         <div className="mt-6">
           <Link href="/truewallet">

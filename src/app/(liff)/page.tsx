@@ -67,9 +67,8 @@ export default function Dashboard() {
   ];
 
   const redirectToTrueWallet = () => {
-    console.log("Binding TrueWallet account...");
     liff?.openWindow({
-      url: `https://b3aa22832825.ngrok-free.app/truewallet/bind?userId=${lineProfile?.userId}&name=${encodeURIComponent(lineProfile?.displayName ?? "")}`,
+      url: `${process.env.NEXT_PUBLIC_URL}/truewallet/bind?userId=${lineProfile?.userId}&name=${encodeURIComponent(lineProfile?.displayName ?? "")}`,
       external: true,
     });
   };

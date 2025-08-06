@@ -8,6 +8,7 @@ import { replyFlex, replyText } from "./line";
 import { approvalBubble } from "~/flex-messages/approval";
 import { db } from "./db";
 import { warningBubble } from "~/flex-messages/warning";
+import { welcomeBubble } from "~/flex-messages/welcome";
 
 export async function handleMessageEvent(event: MessageEvent) {
   const message = event.message;
@@ -56,8 +57,11 @@ export async function handleMessageEvent(event: MessageEvent) {
 export async function handleJoinEvent(event: JoinEvent) {
   if (event.source.type === "group") {
     const groupId = event.source.groupId;
-    // await replyFlex(event.replyToken, documentStatusFlex, "สถานะเอกสาร");
-    await replyText(event.replyToken, "Group joined: " + groupId);
+    await replyFlex(
+      event.replyToken,
+      welcomeBubble(groupId),
+      "ยินดีต้อนรับสู่ Together Family Wallet",
+    );
   }
 }
 interface PostbackData {
@@ -76,8 +80,11 @@ export async function handlePostbackEvent(event: PostbackEvent) {
       // if (!user || user.groupId !== groupId || user.role === "user") return;
 
       const transaction = await db.transaction.update({
-        where: { transactionId },
+        where: { transactionId, status: "pending" },
         data: { status: "approved", approvedBy: userId },
+        select: {
+          quoteToken: true,
+        },
       });
 
       await replyText(
@@ -97,8 +104,11 @@ export async function handlePostbackEvent(event: PostbackEvent) {
       // if (!user || user.groupId !== groupId || user.role === "user") return;
 
       const transaction = await db.transaction.update({
-        where: { transactionId },
+        where: { transactionId, status: "pending" },
         data: { status: "rejected", approvedBy: userId },
+        select: {
+          quoteToken: true,
+        },
       });
 
       await replyText(
