@@ -87,7 +87,7 @@ export default function BindTrueWalletAccount() {
             <div className="flex flex-col items-center">
               <TogetherLogo />
               <div className="mt-3 text-center">
-                <div className="font-semibold text-gray-900">ToGether</div>
+                <div className="font-semibold text-gray-900">Together</div>
                 <div className="text-sm text-gray-600">
                   {searchParams.get("name")}
                 </div>
@@ -98,7 +98,7 @@ export default function BindTrueWalletAccount() {
           {/* Thai Description */}
           <div className="mb-8">
             <p className="mb-4 text-sm text-gray-700">
-              คุณอนุญาตให้แอปพลิเคชัน ToGether เข้าถึง TrueWallet เพื่อ:
+              คุณอนุญาตให้แอปพลิเคชัน Together เข้าถึง TrueWallet เพื่อ:
             </p>
             <ul className="space-y-2 text-sm text-gray-700">
               <li className="flex items-start">
