@@ -3,3 +3,8 @@ export interface LocalWallet {
   name: string;
   provider: string;
 }
+
+export interface PostbackData {
+  action: string;
+  transactionId?: string;
+}

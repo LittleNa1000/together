@@ -1,6 +1,7 @@
 import {
   type Group,
   type JoinEvent,
+  type MemberJoinEvent,
   type MessageEvent,
   type PostbackEvent,
 } from "@line/bot-sdk";
@@ -9,6 +10,7 @@ import { approvalBubble } from "~/flex-messages/approval";
 import { db } from "./db";
 import { warningBubble } from "~/flex-messages/warning";
 import { welcomeBubble } from "~/flex-messages/welcome";
+import type { PostbackData } from "~/lib/types";
 
 export async function handleMessageEvent(event: MessageEvent) {
   const message = event.message;
@@ -64,10 +66,6 @@ export async function handleJoinEvent(event: JoinEvent) {
     );
   }
 }
-interface PostbackData {
-  action: string;
-  transactionId?: string;
-}
 
 export async function handlePostbackEvent(event: PostbackEvent) {
   const data = JSON.parse(event.postback.data) as PostbackData;
@@ -119,5 +117,16 @@ export async function handlePostbackEvent(event: PostbackEvent) {
     } catch (error) {
       console.error("Error rejecting transaction:", error);
     }
+  }
+}
+
+export async function handleMemberJoinedEvent(event: MemberJoinEvent) {
+  if (event.source.type === "group") {
+    const groupId = event.source.groupId;
+    await replyFlex(
+      event.replyToken,
+      welcomeBubble(groupId),
+      "ยินดีต้อนรับสมาชิกใหม่!",
+    );
   }
 }
