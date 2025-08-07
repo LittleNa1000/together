@@ -68,3 +68,12 @@ export const sentFlex = async (
     });
   return sentMessages;
 };
+
+export const getGroupInfo = async (groupId: string) => {
+  try {
+    return await client.getGroupSummary(groupId);
+  } catch (error) {
+    console.error("Error fetching group info:", error);
+    return null;
+  }
+};

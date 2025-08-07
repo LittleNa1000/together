@@ -8,13 +8,35 @@ import { Settings, Users } from "lucide-react";
 import Image from "next/image";
 import "swiper/css";
 import "swiper/css/pagination";
-import type { Wallet } from "@prisma/client";
+import type { Group, User, Wallet } from "@prisma/client";
 import { useLiff } from "~/providers/liff-provider";
 import findWalletsByUserId from "~/server/actions/findWalletsByUserId";
+import { useSearchParams } from "next/navigation";
+import joinOrCreateGroup from "~/server/actions/joinOrCreateGroup";
 
 export default function Dashboard() {
   const [wallets, setWallets] = useState<Wallet[]>([]);
-  const { liff, lineProfile } = useLiff();
+  const [group, setGroup] = useState<Group | null>(null);
+  const { liff, lineProfile, user, updateUser } = useLiff();
+  const searchParams = useSearchParams();
+
+  useEffect(() => {
+    const joinGroup = async (user: User, groupId: string) => {
+      try {
+        const { updatedGroup, updatedUser } = await joinOrCreateGroup(
+          user,
+          groupId,
+        );
+        setGroup(updatedGroup);
+        updateUser(updatedUser);
+      } catch (error) {
+        console.error("Error join or create group:", error);
+      }
+    };
+    const groupId = searchParams.get("groupId");
+    if (!(user && groupId && user.groupId !== groupId)) return;
+    void joinGroup(user, groupId);
+  }, [user, searchParams]);
 
   useEffect(() => {
     const fetchWallets = async (userId: string) => {
@@ -25,10 +47,16 @@ export default function Dashboard() {
         console.error("Error fetching wallets:", error);
       }
     };
-    if (lineProfile) {
-      void fetchWallets(lineProfile.userId);
-    }
+    if (!lineProfile) return;
+    void fetchWallets(lineProfile.userId);
   }, [lineProfile]);
+
+  useEffect(() => {
+    if (!user?.groupId) return;
+    // TODO: fetch members
+    console.log("Fetching group info for groupId:", user);
+    // TODO: also fetch group info if needed
+  }, [user]);
 
   // Mock data for family members
   const familyMembers = [
@@ -186,7 +214,7 @@ export default function Dashboard() {
           </div>
 
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-            {familyMembers.map((member, index) => (
+            {familyMembers.map((member, _) => (
               <div
                 key={member.id}
                 className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-orange-300 to-orange-400 shadow-sm"

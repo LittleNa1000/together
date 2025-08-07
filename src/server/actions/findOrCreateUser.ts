@@ -19,7 +19,7 @@ async function findOrCreateUser(lineProfile: LineProfile) {
       statusMessage,
       groupId: null,
       limit: 0,
-      role: "user",
+      role: "member",
     },
   });
 

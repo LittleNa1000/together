@@ -9,12 +9,15 @@ import {
 } from "react";
 import { usePathname } from "next/navigation";
 import findOrCreateUser from "~/server/actions/findOrCreateUser";
+import type { User } from "@prisma/client";
 
 interface LiffContextProps {
   liff: Liff | null;
   liffError: string | null;
   lineProfile: LineProfile | null;
   accessToken: string | null;
+  user: User | null;
+  updateUser: (data: Partial<User>) => void;
 }
 
 export interface LineProfile {
@@ -29,6 +32,8 @@ const LiffContext = createContext<LiffContextProps>({
   liffError: null,
   lineProfile: null,
   accessToken: null,
+  user: null,
+  updateUser: () => null,
 });
 
 export default function Layout({ children }: { children: ReactNode }) {
@@ -36,7 +41,12 @@ export default function Layout({ children }: { children: ReactNode }) {
   const [liffError, setLiffError] = useState<string | null>(null);
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const [lineProfile, setLineProfile] = useState<LineProfile | null>(null);
+  const [user, setUser] = useState<User | null>(null);
   const pathname = usePathname();
+
+  const updateUser = (data: Partial<User>) => {
+    setUser((prev) => (prev ? { ...prev, ...data } : (data as User)));
+  };
 
   // Execute liff.init() when the app is initialized
   useEffect(() => {
@@ -75,6 +85,7 @@ export default function Layout({ children }: { children: ReactNode }) {
             });
 
             const user = await findOrCreateUser(lineProfile);
+            setUser(user);
           } catch (err) {
             console.error("Error user authentication:", err);
           }
@@ -98,6 +109,8 @@ export default function Layout({ children }: { children: ReactNode }) {
         liffError,
         lineProfile,
         accessToken,
+        user,
+        updateUser,
       }}
     >
       {children}

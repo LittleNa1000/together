@@ -149,14 +149,6 @@ const TransactionApprovalPage = () => {
               </span>
             </div>
 
-            {/* To */}
-            <div className="flex items-center justify-between border-b border-gray-100 py-3">
-              <span className="text-gray-600">To</span>
-              <span className="font-medium text-gray-800">
-                {transaction?.to}
-              </span>
-            </div>
-
             {/* Provider */}
             <div className="flex items-center justify-between border-b border-gray-100 py-3">
               <span className="text-gray-600">Provider</span>
@@ -178,14 +170,6 @@ const TransactionApprovalPage = () => {
               <div className="flex items-center justify-between border-b border-gray-100 py-3">
                 <span className="text-gray-600">Device</span>
                 <span className="text-gray-800">{transaction.device}</span>
-              </div>
-            )}
-
-            {/* Location */}
-            {transaction?.location && (
-              <div className="flex items-center justify-between border-b border-gray-100 py-3">
-                <span className="text-gray-600">Location</span>
-                <span className="text-gray-800">{transaction.location}</span>
               </div>
             )}
 

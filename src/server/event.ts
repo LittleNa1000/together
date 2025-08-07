@@ -77,7 +77,7 @@ export async function handlePostbackEvent(event: PostbackEvent) {
       const { userId, groupId } = event.source as Group;
       const user = await db.user.findUnique({ where: { userId } });
       if (!user) return;
-      // if (!user || user.groupId !== groupId || user.role === "user") return;
+      // if (!user || user.groupId !== groupId || user.role === "member") return;
 
       const transaction = await db.transaction.update({
         where: { transactionId, status: "pending" },
@@ -101,7 +101,7 @@ export async function handlePostbackEvent(event: PostbackEvent) {
       const { userId, groupId } = event.source as Group;
       const user = await db.user.findUnique({ where: { userId } });
       if (!user) return;
-      // if (!user || user.groupId !== groupId || user.role === "user") return;
+      // if (!user || user.groupId !== groupId || user.role === "member") return;
 
       const transaction = await db.transaction.update({
         where: { transactionId, status: "pending" },
