@@ -78,7 +78,7 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-pink-50">
+    <div className="min-h-screen bg-[linear-gradient(180deg,_rgba(255,255,255,1)_0%,_rgba(249,225,219,1)_70%,_rgba(244,127,40,1)_90%,_rgba(219,62,27,1)_100%)]">
       {/* Header */}
       <div className="flex items-center justify-between bg-white p-4">
         <div className="flex items-center gap-2">
@@ -113,7 +113,7 @@ export default function Dashboard() {
             }}
             className="wallet-swiper"
           >
-            {wallets.map((wallet) => (
+            {wallets.map((wallet) => ( 
               <SwiperSlide key={wallet.walletId}>
                 <div className="flex items-center gap-3 rounded-xl bg-gray-50 p-4">
                   <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-to-r from-red-500 to-orange-500">
