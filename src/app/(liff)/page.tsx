@@ -13,10 +13,13 @@ import { useLiff } from "~/providers/liff-provider";
 import findWalletsByUserId from "~/server/actions/findWalletsByUserId";
 import { useSearchParams } from "next/navigation";
 import joinOrCreateGroup from "~/server/actions/joinOrCreateGroup";
+import findGroupById from "~/server/actions/findGroupById";
+import findUsersByGroupId from "~/server/actions/findUsersByGroupId";
 
 export default function Dashboard() {
   const [wallets, setWallets] = useState<Wallet[]>([]);
   const [group, setGroup] = useState<Group | null>(null);
+  // const [familyMembers, setFamilyMembers] = useState<User[]>([]);
   const { liff, lineProfile, user, updateUser } = useLiff();
   const searchParams = useSearchParams();
 
@@ -52,10 +55,24 @@ export default function Dashboard() {
   }, [lineProfile]);
 
   useEffect(() => {
-    if (!user?.groupId) return;
-    // TODO: fetch members
-    console.log("Fetching group info for groupId:", user);
-    // TODO: also fetch group info if needed
+    const fetchGroup = async (groupId: string) => {
+      try {
+        const groupData = await findGroupById(groupId);
+        setGroup(groupData);
+      } catch (error) {
+        console.error("Error fetching Group:", error);
+      }
+    };
+    const fetchFamilyMembers = async (groupId: string) => {
+      try {
+        const users = await findUsersByGroupId(groupId);
+        // setFamilyMembers(users);
+      } catch (error) {
+        console.error("Error fetching family members:", error);
+      }
+    };
+    if (user?.groupId) void fetchGroup(user.groupId);
+    if (!familyMembers && user?.groupId) void fetchFamilyMembers(user.groupId);
   }, [user]);
 
   // Mock data for family members
@@ -197,11 +214,11 @@ export default function Dashboard() {
           <div className="mb-4 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <h2 className="text-lg font-semibold text-gray-800">
-                ครอบครัวตัวป่วน
+                {group?.groupName}
               </h2>
               <div className="flex items-center gap-1 text-gray-600">
                 <Users className="h-4 w-4" />
-                <span className="text-sm">5</span>
+                <span className="text-sm">{group?.count}</span>
               </div>
             </div>
             <Button
