@@ -16,3 +16,13 @@ export function generatePhoneNumber(): string {
 
   return `0${areaCode}-${firstPart}-${secondPart}`;
 }
+
+export async function getCoords(): Promise<GeolocationPosition> {
+  return new Promise((resolve, reject) => {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(resolve, reject);
+    } else {
+      reject(new Error("Geolocation is not supported"));
+    }
+  });
+}
