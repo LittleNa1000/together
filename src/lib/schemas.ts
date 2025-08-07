@@ -17,7 +17,7 @@ export const transferSchema = z.object({
     }, "Amount must be a positive number")
     .refine((val) => {
       const num = parseFloat(val);
-      return num <= 1000; // Current wallet balance
+      return num <= 100000; // Current wallet balance
     }, "Insufficient balance in wallet"),
   message: z.string().optional(),
 });

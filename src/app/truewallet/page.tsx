@@ -16,20 +16,29 @@ import {
   ShoppingBag,
   Eye,
   EyeOff,
+  Wallet,
+  ChartNoAxesCombined,
+  ArrowRight,
+  BanknoteArrowUp,
+  Scan,
+  ScanBarcode,
+  BanknoteArrowDown,
 } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
 
 export default function MobileWalletApp() {
   const [showBalance, setShowBalance] = useState(true);
 
-  const quickActions = [
+  const services = [
     {
       icon: <CreditCard className="h-6 w-6" />,
-      label: "โอนเงิน",
+      label: "บัตรเครดิต",
       color: "bg-blue-100 text-blue-600",
     },
     {
       icon: <Smartphone className="h-6 w-6" />,
-      label: "เติมเงิน",
+      label: "อุปกรณ์",
       color: "bg-green-100 text-green-600",
     },
     {
@@ -42,9 +51,6 @@ export default function MobileWalletApp() {
       label: "ประวัติ",
       color: "bg-gray-100 text-gray-600",
     },
-  ];
-
-  const services = [
     {
       icon: <Gift className="h-6 w-6" />,
       label: "โปรโมชั่น",
@@ -75,6 +81,16 @@ export default function MobileWalletApp() {
       label: "ช้อปปิ้ง",
       color: "bg-orange-100 text-orange-600",
     },
+    {
+      icon: <ChartNoAxesCombined className="h-6 w-6" />,
+      label: "ลงทุน",
+      color: "bg-pink-100 text-pink-600",
+    },
+    {
+      icon: <ArrowRight className="h-6 w-6" />,
+      label: "ดูทั้งหมด",
+      color: "bg-orange-100 text-orange-600",
+    },
   ];
 
   const promoCards = [
@@ -91,7 +107,7 @@ export default function MobileWalletApp() {
       color: "bg-gradient-to-r from-blue-400 to-cyan-500",
     },
     {
-      title: "TruYou X Shop",
+      title: "TrueYou X Shop",
       subtitle: "ขายของออนไลน์",
       image: "🛍️",
       color: "bg-gradient-to-r from-green-400 to-emerald-500",
@@ -101,56 +117,67 @@ export default function MobileWalletApp() {
   return (
     <div className="mx-auto min-h-screen max-w-sm bg-white">
       {/* Header */}
-      <div className="bg-gradient-to-r from-orange-500 to-orange-600 text-white">
+      <div className="bg-[#FE8724] text-white">
         {/* Search Bar */}
-        <div className="px-4 py-4">
-          <div className="flex items-center rounded-full bg-white/90 px-4 py-2">
-            <Search className="mr-3 h-5 w-5 text-gray-400" />
+        <div className="flex items-center gap-2 bg-white px-4 py-4">
+          <Image
+            src="/truewallet.png"
+            alt="True Wallet Logo"
+            width={72}
+            height={72}
+            className="size-10"
+          />
+          <div className="flex items-center rounded-lg bg-gray-200 px-2 py-2">
+            <Search className="mr-3 h-5 w-5 text-black" />
             <input
               type="text"
               placeholder="ค้นหา"
-              className="flex-1 bg-transparent text-gray-700 outline-none"
+              className="flex-1 bg-transparent text-black outline-none"
             />
-            <Bell className="h-5 w-5 text-gray-400" />
           </div>
+          <Bell className="h-5 w-5 text-black" />
         </div>
 
         {/* Navigation Tabs */}
-        <div className="flex justify-around pb-4">
-          <div className="flex flex-col items-center text-center">
-            <div className="mb-1 flex h-8 w-8 items-center justify-center rounded-full bg-white/20">
-              <CreditCard className="h-5 w-5" />
+        <div className="flex justify-around px-4 pt-4 pb-4">
+          <Link href="/truewallet/transfer">
+            <div className="flex w-16 flex-col items-center text-center">
+              <div className="mb-1 flex h-8 w-8 items-center justify-center">
+                <BanknoteArrowDown className="size-7" />
+              </div>
+              <span className="text-xs">โอนเงิน</span>
             </div>
-            <span className="text-xs">TrueMoney</span>
+          </Link>
+          <div className="flex w-16 flex-col items-center text-center">
+            <div className="mb-1 flex h-8 w-8 items-center justify-center">
+              <BanknoteArrowUp className="size-7" />
+            </div>
+            <span className="text-xs">รับเงิน</span>
           </div>
-          <div className="flex flex-col items-center text-center">
-            <div className="mb-1 flex h-8 w-8 items-center justify-center rounded-full bg-white/20">
-              <Smartphone className="h-5 w-5" />
+          <div className="flex w-16 flex-col items-center text-center">
+            <div className="mb-1 flex h-8 w-8 items-center justify-center">
+              <Scan className="size-7" />
             </div>
-            <span className="text-xs">Ascola</span>
+            <span className="text-xs">สแกน</span>
           </div>
-          <div className="flex flex-col items-center text-center">
-            <div className="mb-1 flex h-8 w-8 items-center justify-center rounded-full bg-white/20">
-              <Car className="h-5 w-5" />
+          <div className="flex w-16 flex-col items-center text-center">
+            <div className="mb-1 flex h-8 w-8 items-center justify-center">
+              <ScanBarcode className="size-7" />
             </div>
-            <span className="text-xs">ค่าผ่าน</span>
-          </div>
-          <div className="flex flex-col items-center text-center">
-            <div className="mb-1 flex h-8 w-8 items-center justify-center rounded-full bg-white/20">
-              <FileText className="h-5 w-5" />
-            </div>
-            <span className="text-xs">ประวัติ</span>
+            <span className="text-xs">จ่ายเงิน</span>
           </div>
         </div>
       </div>
 
       {/* Balance Card */}
-      <div className="mx-4 mt-6 rounded-2xl bg-white p-6 shadow-lg">
-        <div className="mb-4 flex items-center justify-between">
-          <div className="flex items-center">
-            <div className="mr-3 h-8 w-8 rounded-full bg-orange-500"></div>
+      <div className="mx-4 mt-6 rounded-2xl bg-white p-4 shadow-lg">
+        <div className="mb-4 flex items-start gap-2">
+          <Wallet className="h-5 w-5" />
+
+          <div className="flex grow flex-col">
+            วอลเล็ท
             <span className="text-lg font-semibold">
-              ฿ {showBalance ? "4,200.00" : "****"}
+              ฿ {showBalance ? "100,000.00" : "****"}
             </span>
           </div>
           <button
@@ -166,40 +193,16 @@ export default function MobileWalletApp() {
         </div>
 
         <div className="flex justify-between text-sm text-gray-600">
-          <span>ยอดเงินคงเหลือ</span>
+          <span>มันนี่พลัส {">"}</span>
           <div className="flex items-center space-x-4">
-            <span className="rounded-full bg-yellow-100 px-2 py-1 text-xs text-yellow-800">
-              😊
-            </span>
-            <span className="rounded-full bg-red-100 px-2 py-1 text-xs text-red-800">
-              ❤️
-            </span>
-            <span className="text-blue-600">Pay Now</span>
+            <span className="text-blue-600">ย้ายเงิน {">"}</span>
           </div>
-        </div>
-      </div>
-
-      {/* Quick Actions */}
-      <div className="mt-6 px-4">
-        <div className="grid grid-cols-4 gap-4">
-          {quickActions.map((action, index) => (
-            <div key={index} className="flex flex-col items-center">
-              <div
-                className={`mb-2 flex h-12 w-12 items-center justify-center rounded-2xl ${action.color}`}
-              >
-                {action.icon}
-              </div>
-              <span className="text-center text-xs text-gray-700">
-                {action.label}
-              </span>
-            </div>
-          ))}
         </div>
       </div>
 
       {/* Services Grid */}
       <div className="mt-6 px-4">
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-4 gap-4">
           {services.map((service, index) => (
             <div key={index} className="flex flex-col items-center">
               <div
@@ -219,7 +222,7 @@ export default function MobileWalletApp() {
       <div className="mt-8 px-4">
         <div className="mb-4 flex items-center justify-between">
           <h3 className="text-lg font-semibold text-gray-900">
-            เข้าชมรวยอย่างรวดเร็ว
+            บริการยอดนิยม น่าลองใช้
           </h3>
         </div>
 
