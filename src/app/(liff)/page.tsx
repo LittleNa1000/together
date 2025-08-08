@@ -8,15 +8,40 @@ import { Settings, Users, Shield, ChevronRight } from "lucide-react";
 import Image from "next/image";
 import "swiper/css";
 import "swiper/css/pagination";
-import type { Wallet } from "@prisma/client";
+import type { Group, User, Wallet } from "@prisma/client";
 import { useLiff } from "~/providers/liff-provider";
 import findWalletsByUserId from "~/server/actions/findWalletsByUserId";
+import { useSearchParams } from "next/navigation";
+import joinOrCreateGroup from "~/server/actions/joinOrCreateGroup";
+import findGroupById from "~/server/actions/findGroupById";
+import findUsersByGroupId from "~/server/actions/findUsersByGroupId";
 import MemberEditModal from "~/components/ui/liff/settings/wallet";
 import FamilySettingsModal from "~/components/ui/liff/settings/family";
 
 export default function Dashboard() {
   const [wallets, setWallets] = useState<Wallet[]>([]);
-  const { liff, lineProfile } = useLiff();
+  const [group, setGroup] = useState<Group | null>(null);
+  // const [familyMembers, setFamilyMembers] = useState<User[]>([]);
+  const { liff, lineProfile, user, updateUser } = useLiff();
+  const searchParams = useSearchParams();
+
+  useEffect(() => {
+    const joinGroup = async (user: User, groupId: string) => {
+      try {
+        const { updatedGroup, updatedUser } = await joinOrCreateGroup(
+          user,
+          groupId,
+        );
+        setGroup(updatedGroup);
+        updateUser(updatedUser);
+      } catch (error) {
+        console.error("Error join or create group:", error);
+      }
+    };
+    const groupId = searchParams.get("groupId");
+    if (!(user && groupId && user.groupId !== groupId)) return;
+    void joinGroup(user, groupId);
+  }, [user, searchParams]);
   const [memberModalOpen, setMemberModalOpen] = useState(false);
   const [selectedMember, setSelectedMember] = useState<{
     id: number;
@@ -38,10 +63,30 @@ export default function Dashboard() {
         console.error("Error fetching wallets:", error);
       }
     };
-    if (lineProfile) {
-      void fetchWallets(lineProfile.userId);
-    }
+    if (!lineProfile) return;
+    void fetchWallets(lineProfile.userId);
   }, [lineProfile]);
+
+  useEffect(() => {
+    const fetchGroup = async (groupId: string) => {
+      try {
+        const groupData = await findGroupById(groupId);
+        setGroup(groupData);
+      } catch (error) {
+        console.error("Error fetching Group:", error);
+      }
+    };
+    const fetchFamilyMembers = async (groupId: string) => {
+      try {
+        const users = await findUsersByGroupId(groupId);
+        // setFamilyMembers(users);
+      } catch (error) {
+        console.error("Error fetching family members:", error);
+      }
+    };
+    if (user?.groupId) void fetchGroup(user.groupId);
+    if (!familyMembers && user?.groupId) void fetchFamilyMembers(user.groupId);
+  }, [user]);
 
   // Mock data for family members
   const familyMembers = [
@@ -300,17 +345,17 @@ export default function Dashboard() {
                 <Users className="h-4 w-4 text-orange-600" />
               </div>
               <h2 className="text-lg font-semibold text-gray-800">
-                ครอบครัวตัวป่วน
+                {group?.groupName}
               </h2>
-            </div>
-            <div className="flex items-center gap-2 cursor-pointer" onClick={() => setFamilyModalOpen(true)}>
-              <span className="text-sm text-gray-600">5 คน</span>
-              <ChevronRight className="h-4 w-4 text-gray-400" />
+              <div className="flex items-center gap-1 text-gray-600">
+                <Users className="h-4 w-4" />
+                <span className="text-sm">{group?.count}</span>
+              </div>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            {familyMembers.map((member) => (
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+            {familyMembers.map((member, _) => (
               <div
                 key={member.id}
                 className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-orange-300 to-orange-400 shadow-sm cursor-pointer"

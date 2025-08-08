@@ -183,14 +183,14 @@ export default function TransferMoneyPage() {
                 <div className="space-y-4">
                   <h3 className="font-medium text-gray-900">Transfer from</h3>
 
-                  <div className="flex items-center justify-between rounded-lg bg-purple-100 p-4">
+                  <div className="flex items-center justify-between rounded-lg bg-[#FE8724]/20 p-4">
                     <div className="flex items-center space-x-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-purple-200">
-                        <Wallet className="h-5 w-5 text-purple-600" />
+                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FE8724]">
+                        <Wallet className="h-5 w-5 text-black" />
                       </div>
                       <div>
-                        <p className="font-medium text-gray-900">Wallet</p>
-                        <p className="text-sm text-gray-600">฿ 1000.00</p>
+                        <p className="font-medium text-gray-900">My Wallet</p>
+                        <p className="text-sm text-gray-600">฿ 100000.00</p>
                       </div>
                     </div>
                     <Button
@@ -210,7 +210,7 @@ export default function TransferMoneyPage() {
                   type="submit"
                   disabled={isSubmitting}
                   onClick={form.handleSubmit(onSubmit)}
-                  className="h-12 w-full rounded-full bg-purple-600 text-lg font-medium text-white hover:bg-purple-700"
+                  className="h-12 w-full rounded-full bg-[#FE8724] text-lg font-medium text-white hover:bg-[#FE8724]/50"
                 >
                   {isSubmitting ? "Processing..." : "Transfer"}
                 </Button>

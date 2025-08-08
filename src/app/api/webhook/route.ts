@@ -1,5 +1,6 @@
 import {
   handleJoinEvent,
+  handleMemberJoinedEvent,
   handleMessageEvent,
   handlePostbackEvent,
 } from "~/server/event";
@@ -25,6 +26,8 @@ export async function POST(request: NextRequest) {
         await handleJoinEvent(event);
       } else if (event.type === "postback") {
         await handlePostbackEvent(event);
+      } else if (event.type === "memberJoined") {
+        await handleMemberJoinedEvent(event);
       }
     }),
   );

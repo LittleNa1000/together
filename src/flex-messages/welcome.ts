@@ -64,7 +64,7 @@ export const welcomeBubble = (groupId: string): messagingApi.FlexContainer => ({
             action: {
               type: "uri",
               label: "เริ่มต้นใช้งาน",
-              uri: `https://liff.line.me/2007846639-Om0QZZ4Q?group=${groupId}`,
+              uri: `https://liff.line.me/2007846639-Om0QZZ4Q?groupId=${groupId}`,
             },
             color: "#FE8724",
           },

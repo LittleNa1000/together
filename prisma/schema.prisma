@@ -22,7 +22,6 @@ model User {
   updatedAt     DateTime @updatedAt
 
   group                Group?        @relation(fields: [groupId], references: [groupId])
-  invites              Invite[] // One-to-many: User -> Invites
   wallets              Wallet[] // One-to-many: User -> Wallets
   approvedTransactions Transaction[] @relation("ApprovedTransactions")
   flags                Flag[] // One-to-many: User -> Flags
@@ -31,30 +30,16 @@ model User {
 }
 
 model Group {
-  groupId    String   @id
-  name       String
-  pictureUrl String?
-  count      Int?
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  groupId      String   @id
+  groupName    String
+  customName   String?
+  holdDuration Int
+  pictureUrl   String?
+  count        Int?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
-  users   User[] // One-to-many: Group -> Users
-  invites Invite[] // One-to-many: Group -> Invites
-}
-
-model Invite {
-  groupId   String
-  userId    String
-  limit     Float
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  user  User  @relation(fields: [userId], references: [userId])
-  group Group @relation(fields: [groupId], references: [groupId])
-
-  @@id([groupId, userId])
-  @@index([groupId])
-  @@index([userId])
+  users User[] // One-to-many: Group -> Users
 }
 
 model Wallet {
