@@ -6,7 +6,7 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export function generatePhoneNumber(): string {
-  const digits = Array.from({ length: 8 }, () =>
+  const digits = Array.from({ length: 9 }, () =>
     Math.floor(Math.random() * 10),
   ).join("");
 
@@ -26,3 +26,13 @@ export async function getCoords(): Promise<GeolocationPosition> {
     }
   });
 }
+
+export const formatDateTime = (date: Date) => {
+  return date.toLocaleString("th-TH", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+};

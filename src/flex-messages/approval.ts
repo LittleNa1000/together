@@ -39,6 +39,13 @@ export const approvalBubble = (
         wrap: true,
       },
       {
+        type: "text",
+        text: `ref: ${transactionId}`,
+        size: "xxs",
+        color: "#aaaaaa",
+        wrap: true,
+      },
+      {
         type: "separator",
         margin: "xxl",
       },

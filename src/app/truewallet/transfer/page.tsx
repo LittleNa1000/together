@@ -20,7 +20,7 @@ import { localStorageUtil } from "~/lib/localStorage";
 import type { LocalWallet } from "~/lib/types";
 import { useRouter } from "next/navigation";
 import { getCoords } from "~/lib/utils";
-import { transferSchema } from "~/lib/schemas";
+import { transferSchema, WALLET_BALANCE } from "~/lib/schemas";
 import type z from "zod";
 import flagAndCreateTransaction from "~/server/actions/flagAndCreateTransaction";
 
@@ -46,7 +46,7 @@ export default function TransferMoneyPage() {
       const wallet = localStorageUtil.get<LocalWallet>("trueWallet");
       if (!wallet) throw new Error("Wallet not found");
 
-      const { coords } = await getCoords();
+      // const { coords } = await getCoords();
       const parser = new UAParser(navigator.userAgent);
 
       const transaction = await flagAndCreateTransaction(
@@ -54,8 +54,7 @@ export default function TransferMoneyPage() {
         wallet.number,
         data.phoneNumber,
         wallet.provider,
-        "pending",
-        `${coords.latitude}, ${coords.longitude}`,
+        ``,
         parser.getDevice().model,
         data.message,
       );
@@ -190,7 +189,9 @@ export default function TransferMoneyPage() {
                       </div>
                       <div>
                         <p className="font-medium text-gray-900">My Wallet</p>
-                        <p className="text-sm text-gray-600">฿ 100000.00</p>
+                        <p className="text-sm text-gray-600">
+                          ฿ {WALLET_BALANCE.toFixed(2)}
+                        </p>
                       </div>
                     </div>
                     <Button

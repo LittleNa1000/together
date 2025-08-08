@@ -1,5 +1,7 @@
 import z from "zod";
 
+export const WALLET_BALANCE = 100000;
+
 export const transferSchema = z.object({
   phoneNumber: z
     .string()
@@ -17,7 +19,7 @@ export const transferSchema = z.object({
     }, "Amount must be a positive number")
     .refine((val) => {
       const num = parseFloat(val);
-      return num <= 100000; // Current wallet balance
+      return num <= WALLET_BALANCE; // Current wallet balance
     }, "Insufficient balance in wallet"),
   message: z.string().optional(),
 });

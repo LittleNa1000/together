@@ -8,6 +8,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import findTransactionById from "~/server/actions/findTransactionById";
 import { type Transaction } from "@prisma/client";
+import { formatDateTime } from "~/lib/utils";
 
 const TransactionApprovalPage = () => {
   const [transaction, setTransaction] = useState<Transaction | null>(null);
@@ -82,16 +83,6 @@ const TransactionApprovalPage = () => {
       style: "currency",
       currency: "THB",
     }).format(amount);
-  };
-
-  const formatDateTime = (date: Date) => {
-    return date.toLocaleString("th-TH", {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
   };
 
   return (
