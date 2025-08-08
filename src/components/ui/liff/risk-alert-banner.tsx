@@ -22,7 +22,7 @@ export default function RiskAlertBanner({ memberName, riskCount, onClose }: Risk
       {/* Status color bar on the left */}
       <div className="absolute left-0 top-0 bottom-0 w-1 bg-orange-500"></div>
       
-      <div className="flex items-start gap-3 pl-3">
+      <div className="flex items-start gap-3 pl-1">
         <div className="flex h-8 w-8 items-center justify-center rounded-full bg-orange-100 flex-shrink-0 mt-0.5">
           <svg className="h-4 w-4 text-orange-600" fill="currentColor" viewBox="0 0 20 20">
             <path
@@ -34,7 +34,7 @@ export default function RiskAlertBanner({ memberName, riskCount, onClose }: Risk
         </div>
         <div className="flex-1">
           <p className="text-sm font-medium text-orange-800 mb-1">
-            {memberName} มีการโอนเงินที่ผิดปกติทั้งหมด {riskCount} ครั้ง
+          <span className="font-bold">{memberName}</span> มีการโอนเงินที่ผิดปกติ <span className="font-bold">{riskCount} ครั้ง</span> 
           </p>
           <p className="text-xs text-orange-700">
             แนะนำให้ตรวจสอบกิจกรรมและให้คำแนะนำเพิ่มเติม

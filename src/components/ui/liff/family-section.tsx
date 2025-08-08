@@ -29,8 +29,8 @@ export default function FamilySection({
     <div className="rounded-2xl bg-white p-4 shadow-sm animate-in slide-in-from-bottom-2 duration-500 delay-200">
       <div className="mb-4 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <div className="flex h-6 w-6 items-center justify-center rounded-full bg-orange-100">
-            <Users className="h-4 w-4 text-orange-600" />
+          <div className="flex h-6 w-6 items-center justify-center rounded-sm bg-gradient-to-br from-orange-300 to-orange-400 shadow-sm cursor-pointer">
+            <Users className="h-4 w-4 text-white" />
           </div>
           <h2 className="text-lg font-semibold text-gray-800">
             {groupName}

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { Shield } from "lucide-react";
+import logo from "public/together.jpg"
 
 interface HeaderProps {
   lineProfile?: {
@@ -13,17 +14,18 @@ export default function Header({ lineProfile, onGuidelinesClick }: HeaderProps) 
   return (
     <div className="flex items-center justify-between bg-white p-4 shadow-sm animate-in slide-in-from-top-2 duration-500">
       <div className="flex items-center gap-2">
-        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-orange-500 to-green-500 transition-transform duration-300 hover:scale-110">
+        {/* <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-orange-500 to-green-500 transition-transform duration-300 hover:scale-110">
           <div className="h-6 w-6 rounded-full bg-white opacity-80"></div>
-        </div>
-        <span className="text-lg font-bold text-orange-500">TOGETHER</span>
+        </div> */}
+        <Image src={logo} alt="Together Logo" width={55} height={55} className="object-cover" />
+        {/* <span className="text-lg font-bold text-orange-500">TOGETHER</span> */}
       </div>
       
       <div className="flex items-center gap-5">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 bg-gradient-to-br from-orange-300 to-orange-400 shadow-sm cursor-pointer rounded-sm">
           <button
             onClick={onGuidelinesClick}
-            className="relative p-2 text-orange-500 hover:bg-orange-50 rounded-full transition-all duration-300 hover:scale-110"
+            className="relative p-2 text-white hover:bg-orange-500 rounded-full transition-all duration-300 hover:scale-110"
           >
             <Shield className="h-6 w-6" />
             <div className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full animate-pulse"></div>
