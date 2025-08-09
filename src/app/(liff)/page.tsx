@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, use } from "react";
+import { useState, useEffect, use, useMemo } from "react";
 import type { Group, User, Wallet } from "@prisma/client";
 import { useLiff } from "~/providers/liff-provider";
 import findWalletsByUserId from "~/server/actions/findWalletsByUserId";
@@ -38,6 +38,12 @@ export default function HomePage({
   const [familyModalOpen, setFamilyModalOpen] = useState(false);
   const [showGuidelines, setShowGuidelines] = useState(false);
   const [showRiskBanner, setShowRiskBanner] = useState(true);
+  const riskMember = useMemo(() => {
+    if (!familyMembers.length) return null;
+    return familyMembers.reduce((max, member) =>
+      (member.riskLevel ?? 0) > (max.riskLevel ?? 0) ? member : max,
+    );
+  }, [familyMembers]);
 
   // Group management
   useEffect(() => {
@@ -189,10 +195,10 @@ export default function HomePage({
         <WalletSection wallets={wallets} onAddWallet={redirectToTrueWallet} />
 
         {/* Risk Alert Banner */}
-        {showRiskBanner && (
+        {showRiskBanner && riskMember && riskMember.riskLevel > 0 && (
           <RiskAlertBanner
-            memberName="อาม่า"
-            riskCount={10}
+            memberName={riskMember.displayName}
+            riskCount={riskMember.riskLevel}
             onClose={() => setShowRiskBanner(false)}
           />
         )}

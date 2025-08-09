@@ -144,6 +144,12 @@ async function flagAndCreateTransaction(
           quoteToken: messageResponse?.sentMessages[0]?.quoteToken,
         },
       }),
+      db.user.update({
+        where: { userId: walletWithUser.user.userId },
+        data: {
+          riskLevel: { increment: 1 },
+        },
+      }),
     ]);
     return transaction;
   } catch (error) {

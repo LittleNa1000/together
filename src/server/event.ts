@@ -1,5 +1,4 @@
 import {
-  type Group,
   type JoinEvent,
   type MemberJoinEvent,
   type MessageEvent,
@@ -69,10 +68,10 @@ export async function handlePostbackEvent(event: PostbackEvent) {
   if (data.action === "approve") {
     try {
       const { transactionId } = data;
-      const { userId, groupId } = event.source as Group;
+      const { userId } = event.source;
       const user = await db.user.findUnique({ where: { userId } });
       // if (!user) return;
-      if (!user || user.groupId !== groupId || user.role === "member") return;
+      if (!user || user.role === "member") return;
 
       const transaction = await db.transaction.update({
         where: { transactionId, status: "pending" },
@@ -93,10 +92,10 @@ export async function handlePostbackEvent(event: PostbackEvent) {
   } else if (data.action === "reject") {
     try {
       const { transactionId } = data;
-      const { userId, groupId } = event.source as Group;
+      const { userId } = event.source;
       const user = await db.user.findUnique({ where: { userId } });
       // if (!user) return;
-      if (!user || user.groupId !== groupId || user.role === "member") return;
+      if (!user || user.role === "member") return;
 
       const transaction = await db.transaction.update({
         where: { transactionId, status: "pending" },
