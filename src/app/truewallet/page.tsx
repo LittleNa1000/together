@@ -26,9 +26,23 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { localStorageUtil } from "~/lib/localStorage";
+import type { LocalWallet } from "~/lib/types";
+import { START_BALANCE } from "./layout";
 
 export default function MobileWalletApp() {
   const [showBalance, setShowBalance] = useState(true);
+  const wallet = localStorageUtil.get<LocalWallet>("trueWallet");
+  const [balance, setBalance] = useState(wallet?.balance ?? 0);
+
+  const resetBalance = () => {
+    if (!wallet) return;
+    localStorageUtil.set<LocalWallet>("trueWallet", {
+      ...wallet,
+      balance: START_BALANCE,
+    });
+    setBalance(START_BALANCE);
+  };
 
   const services = [
     {
@@ -149,7 +163,10 @@ export default function MobileWalletApp() {
             </div>
           </Link>
           <div className="flex w-16 flex-col items-center text-center">
-            <div className="mb-1 flex h-8 w-8 items-center justify-center">
+            <div
+              className="mb-1 flex h-8 w-8 items-center justify-center"
+              onClick={resetBalance}
+            >
               <BanknoteArrowUp className="size-7" />
             </div>
             <span className="text-xs">รับเงิน</span>
@@ -177,7 +194,7 @@ export default function MobileWalletApp() {
           <div className="flex grow flex-col">
             วอลเล็ท
             <span className="text-lg font-semibold">
-              ฿ {showBalance ? "100,000.00" : "****"}
+              ฿ {showBalance ? balance.toFixed(2) : "****"}
             </span>
           </div>
           <button

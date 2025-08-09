@@ -13,22 +13,43 @@ import {
   FormLabel,
   FormMessage,
 } from "~/components/ui/form";
-import { Wallet, ArrowUp } from "lucide-react";
+import { Wallet } from "lucide-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { UAParser } from "ua-parser-js";
 import { localStorageUtil } from "~/lib/localStorage";
 import type { LocalWallet } from "~/lib/types";
 import { useRouter } from "next/navigation";
 import { getCoords } from "~/lib/utils";
-import { transferSchema, WALLET_BALANCE } from "~/lib/schemas";
-import type z from "zod";
+import z from "zod";
 import flagAndCreateTransaction from "~/server/actions/flagAndCreateTransaction";
-
-type TransferFormData = z.infer<typeof transferSchema>;
 
 export default function TransferMoneyPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const wallet = localStorageUtil.get<LocalWallet>("trueWallet");
   const router = useRouter();
+
+  const transferSchema = z.object({
+    phoneNumber: z
+      .string()
+      .min(1, "Phone number is required")
+      .regex(
+        /^0\d{2}-\d{3}-\d{4}$/,
+        "Phone number must be in format 0xx-xxx-xxxx",
+      ),
+    amount: z
+      .string()
+      .min(1, "Amount is required")
+      .refine((val) => {
+        const num = parseFloat(val);
+        return !isNaN(num) && num > 0;
+      }, "Amount must be a positive number")
+      .refine((val) => {
+        const num = parseFloat(val);
+        return wallet ? num <= wallet.balance : false; // Current wallet balance
+      }, "Insufficient balance in wallet"),
+    message: z.string().optional(),
+  });
+  type TransferFormData = z.infer<typeof transferSchema>;
 
   const form = useForm<TransferFormData>({
     resolver: zodResolver(transferSchema),
@@ -43,7 +64,6 @@ export default function TransferMoneyPage() {
     setIsSubmitting(true);
 
     try {
-      const wallet = localStorageUtil.get<LocalWallet>("trueWallet");
       if (!wallet) throw new Error("Wallet not found");
 
       // const { coords } = await getCoords();
@@ -58,6 +78,10 @@ export default function TransferMoneyPage() {
         parser.getDevice().model,
         data.message,
       );
+      localStorageUtil.set<LocalWallet>("trueWallet", {
+        ...wallet,
+        balance: wallet.balance - parseFloat(data.amount),
+      });
 
       router.push("/truewallet/transaction/" + transaction.transactionId);
 
@@ -190,7 +214,7 @@ export default function TransferMoneyPage() {
                       <div>
                         <p className="font-medium text-gray-900">My Wallet</p>
                         <p className="text-sm text-gray-600">
-                          ฿ {WALLET_BALANCE.toFixed(2)}
+                          ฿ {wallet?.balance.toFixed(2)}
                         </p>
                       </div>
                     </div>

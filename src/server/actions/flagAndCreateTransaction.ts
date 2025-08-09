@@ -91,7 +91,7 @@ async function flagAndCreateTransaction(
       ),
       `${walletWithUser.user.displayName} ต้องการโอนเงิน ${amount} บาท โปรดตรวจสอบเพื่ออนุมัติหรือปฏิเสธ`,
     );
-    const [flag] = await db.$transaction([
+    await db.$transaction([
       db.flag.create({
         data: {
           transactionId: transaction.transactionId,
