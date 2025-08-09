@@ -207,7 +207,7 @@ export const approvalBubble = (
         contents: [
           {
             type: "text",
-            text: "หรือจนจนถึง",
+            text: "หรืออนุมัติ Auto เมื่อถึง",
             size: "sm",
             color: "#555555",
             flex: 0,
