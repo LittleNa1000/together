@@ -1,43 +1,33 @@
 import { Users, ChevronRight } from "lucide-react";
 import FamilyMemberCard from "./family-member-card";
-
-interface FamilyMember {
-  id: number;
-  name: string;
-  balance: string;
-  avatar: string;
-  hasAlert: boolean;
-  riskLevel: string;
-}
+import type { User } from "@prisma/client";
 
 interface FamilySectionProps {
   groupName?: string;
   memberCount?: number;
-  familyMembers: FamilyMember[];
-  onMemberClick: (member: FamilyMember) => void;
+  familyMembers: User[];
+  onMemberClick: (member: User) => void;
   onSettingsClick: () => void;
 }
 
-export default function FamilySection({ 
-  groupName = "ครอบครัวตัวป่วน", 
-  memberCount = 5, 
-  familyMembers, 
-  onMemberClick, 
-  onSettingsClick 
+export default function FamilySection({
+  groupName,
+  memberCount,
+  familyMembers,
+  onMemberClick,
+  onSettingsClick,
 }: FamilySectionProps) {
   return (
-    <div className="rounded-2xl bg-white p-4 shadow-sm animate-in slide-in-from-bottom-2 duration-500 delay-200">
+    <div className="animate-in slide-in-from-bottom-2 rounded-2xl bg-white p-4 shadow-sm delay-200 duration-500">
       <div className="mb-4 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <div className="flex h-6 w-6 items-center justify-center rounded-sm bg-gradient-to-br from-orange-300 to-orange-400 shadow-sm cursor-pointer">
+          <div className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-sm bg-gradient-to-br from-orange-300 to-orange-400 shadow-sm">
             <Users className="h-4 w-4 text-white" />
           </div>
-          <h2 className="text-lg font-semibold text-gray-800">
-            {groupName}
-          </h2>
+          <h2 className="text-lg font-semibold text-gray-800">{groupName}</h2>
         </div>
-        <div 
-          className="flex items-center gap-2 cursor-pointer transition-all duration-300 hover:gap-3" 
+        <div
+          className="flex cursor-pointer items-center gap-2 transition-all duration-300 hover:gap-3"
           onClick={onSettingsClick}
         >
           <span className="text-sm text-gray-600">{memberCount} คน</span>
@@ -48,7 +38,7 @@ export default function FamilySection({
       <div className="grid grid-cols-2 gap-3">
         {familyMembers.map((member, index) => (
           <div
-            key={member.id}
+            key={member.userId}
             className="animate-in slide-in-from-bottom-2 duration-500"
             style={{ animationDelay: `${index * 100}ms` }}
           >

@@ -1,8 +1,6 @@
 "use client";
 
 import { useState, useEffect, use } from "react";
-import "swiper/css";
-import "swiper/css/pagination";
 import type { Group, User, Wallet } from "@prisma/client";
 import { useLiff } from "~/providers/liff-provider";
 import findWalletsByUserId from "~/server/actions/findWalletsByUserId";
@@ -33,14 +31,8 @@ export default function HomePage({
 
   // Modal states
   const [memberModalOpen, setMemberModalOpen] = useState(false);
-  const [selectedMember, setSelectedMember] = useState<{
-    id: number;
-    name: string;
-    balance: string;
-    avatar: string;
-    hasAlert: boolean;
-    riskLevel: string;
-  } | null>(null);
+  const [selectedMember, setSelectedMember] = useState<User | null>(null);
+  const [familyMembers, setFamilyMembers] = useState<User[]>([]);
   const [familyModalOpen, setFamilyModalOpen] = useState(false);
   const [showGuidelines, setShowGuidelines] = useState(false);
   const [showRiskBanner, setShowRiskBanner] = useState(true);
@@ -91,7 +83,7 @@ export default function HomePage({
     const fetchFamilyMembers = async (groupId: string) => {
       try {
         const users = await findUsersByGroupId(groupId);
-        // setFamilyMembers(users);
+        setFamilyMembers(users);
       } catch (error) {
         console.error("Error fetching family members:", error);
       }
@@ -103,44 +95,44 @@ export default function HomePage({
   }, [user]);
 
   // Mock data for family members
-  const familyMembers = [
-    {
-      id: 1,
-      name: "ลูกสาว",
-      balance: "6,500 ฿",
-      avatar:
-        "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face",
-      hasAlert: false,
-      riskLevel: "ความเสี่ยงต่ำ",
-    },
-    {
-      id: 2,
-      name: "พ่อ",
-      balance: "22,500 ฿",
-      avatar:
-        "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face",
-      hasAlert: false,
-      riskLevel: "ความเสี่ยงต่ำ",
-    },
-    {
-      id: 3,
-      name: "แม่",
-      balance: "16,500 ฿",
-      avatar:
-        "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop&crop=face",
-      hasAlert: false,
-      riskLevel: "ความเสี่ยงต่ำ",
-    },
-    {
-      id: 4,
-      name: "อาม่า",
-      balance: "6,500 ฿",
-      avatar:
-        "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&h=100&fit=crop&crop=face",
-      hasAlert: true,
-      riskLevel: "ความเสี่ยงสูง",
-    },
-  ];
+  // const familyMembers = [
+  //   {
+  //     id: 1,
+  //     name: "ลูกสาว",
+  //     balance: "6,500 ฿",
+  //     avatar:
+  //       "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face",
+  //     hasAlert: false,
+  //     riskLevel: "ความเสี่ยงต่ำ",
+  //   },
+  //   {
+  //     id: 2,
+  //     name: "พ่อ",
+  //     balance: "22,500 ฿",
+  //     avatar:
+  //       "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face",
+  //     hasAlert: false,
+  //     riskLevel: "ความเสี่ยงต่ำ",
+  //   },
+  //   {
+  //     id: 3,
+  //     name: "แม่",
+  //     balance: "16,500 ฿",
+  //     avatar:
+  //       "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop&crop=face",
+  //     hasAlert: false,
+  //     riskLevel: "ความเสี่ยงต่ำ",
+  //   },
+  //   {
+  //     id: 4,
+  //     name: "อาม่า",
+  //     balance: "6,500 ฿",
+  //     avatar:
+  //       "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&h=100&fit=crop&crop=face",
+  //     hasAlert: true,
+  //     riskLevel: "ความเสี่ยงสูง",
+  //   },
+  // ];
 
   const redirectToTrueWallet = () => {
     liff?.openWindow({
@@ -178,13 +170,14 @@ export default function HomePage({
         onClose={() => setMemberModalOpen(false)}
         member={selectedMember}
         onRemove={() => {
-          // Remove logic here
+          // TODO: Remove logic here
           setMemberModalOpen(false);
         }}
       />
       <FamilySettingsModal
         open={familyModalOpen}
         onClose={() => setFamilyModalOpen(false)}
+        onClickShare={inviteToGroup}
       />
       <GuidelinesModal
         open={showGuidelines}

@@ -2,17 +2,13 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Button } from "~/components/ui/button";
 import { useState } from "react";
 import { X } from "lucide-react";
+import type { User } from "@prisma/client";
 
 interface MemberEditModalProps {
   open: boolean;
   onClose: () => void;
-  member: {
-    id: number;
-    name: string;
-    balance: string;
-    avatar: string;
-  } | null;
-  onRemove?: (id: number) => void;
+  member: User | null;
+  onRemove?: (id: string) => void;
 }
 
 export default function MemberEditModal({ open, onClose, member, onRemove }: MemberEditModalProps) {
@@ -44,7 +40,7 @@ export default function MemberEditModal({ open, onClose, member, onRemove }: Mem
                 <div className="font-bold text-gray-800 mb-1">ข้อมูลสมาชิก</div>
                 <input
                   className="w-full rounded-xl border-2 border-gray-200 p-4 mb-4 text-lg focus:border-orange-400 focus:outline-none"
-                  value={member.name}
+                  value={member.displayName}
 
                 />
               </div>
@@ -106,7 +102,7 @@ export default function MemberEditModal({ open, onClose, member, onRemove }: Mem
                 <Button
                   type="button"
                   className="w-full bg-red-500 text-white h-14 rounded-xl text-lg font-medium hover:bg-red-600"
-                  onClick={() => onRemove && onRemove(member.id)}
+                  onClick={() => onRemove && onRemove(member.userId)}
                 >
                   ลบสมาชิก
                 </Button>
