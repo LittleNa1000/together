@@ -6,6 +6,7 @@ export function flagTransaction(
   to: string,
   provider: string,
   location: string,
+  balance: number,
   device?: string,
   message?: string,
   user?: User,
@@ -14,10 +15,15 @@ export function flagTransaction(
     type = "",
     reason = "";
   if (!user?.groupId) return { status, type, reason };
+
   if (user.limit > 0 && user.limit < amount) {
     status = "pending";
     type = "limit";
-    reason = `Limit exceeded: attempted ${amount}, limit is ${user.limit}`;
+    reason = `จำนวนเงินเกินที่กำหนดไว้ (${user.limit} ฿)`;
+  } else if (amount >= balance) {
+    status = "approved";
+    type = "suspicious";
+    reason = `โอนเงินโดยใช้เงินทั้งหมดในกระเป๋าตัง`;
   }
   return { status, type, reason };
 }

@@ -30,28 +30,25 @@ export async function handleMessageEvent(event: MessageEvent) {
     //   ),
     //   `${"Little"} ต้องการโอนเงิน ${"30000"} บาท โปรดตรวจสอบเพื่ออนุมัติหรือปฏิเสธ`,
     // );
-
-    const messageResponse = await replyFlex(
-      event.replyToken,
-      warningBubble(
-        30000,
-        "7 Jul 25 11:28 PM",
-        "Little",
-        "101-847416-2",
-        ["คุณไม่เคยอนุมัติบัญชีปลายทางนี้มาก่อน", "test"],
-        "Mom, Dad",
-        "568a1518-4e07-4b14-8055-592a263035f1",
-      ),
-      `${"Little"} ต้องการโอนเงิน ${"30000"} บาท โปรดตรวจสอบเพื่ออนุมัติหรือปฏิเสธ`,
-    );
-
-    await db.transaction.update({
-      where: { transactionId: "568a1518-4e07-4b14-8055-592a263035f1" },
-      data: {
-        quoteToken: messageResponse?.sentMessages[0]?.quoteToken,
-      },
-    });
-
+    // const messageResponse = await replyFlex(
+    //   event.replyToken,
+    //   warningBubble(
+    //     30000,
+    //     "7 Jul 25 11:28 PM",
+    //     "Little",
+    //     "101-847416-2",
+    //     ["คุณไม่เคยอนุมัติบัญชีปลายทางนี้มาก่อน", "test"],
+    //     "Mom, Dad",
+    //     "568a1518-4e07-4b14-8055-592a263035f1",
+    //   ),
+    //   `${"Little"} ต้องการโอนเงิน ${"30000"} บาท โปรดตรวจสอบเพื่ออนุมัติหรือปฏิเสธ`,
+    // );
+    // await db.transaction.update({
+    //   where: { transactionId: "568a1518-4e07-4b14-8055-592a263035f1" },
+    //   data: {
+    //     quoteToken: messageResponse?.sentMessages[0]?.quoteToken,
+    //   },
+    // });
     // await replyText(event.replyToken, "สถานะเอกสาร");
   }
 }

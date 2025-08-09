@@ -9,6 +9,7 @@ export const approvalBubble = (
   to: string,
   adminNames: string,
   transactionId: string,
+  approvedDate: string,
   message?: string,
   reasons?: string[],
 ): messagingApi.FlexContainer => ({
@@ -193,6 +194,31 @@ export const approvalBubble = (
               {
                 type: "text",
                 text: adminNames,
+              },
+            ],
+            alignItems: "flex-end",
+          },
+        ],
+        margin: "md",
+      },
+      {
+        type: "box",
+        layout: "horizontal",
+        contents: [
+          {
+            type: "text",
+            text: "หรือจนจนถึง",
+            size: "sm",
+            color: "#555555",
+            flex: 0,
+          },
+          {
+            type: "box",
+            layout: "vertical",
+            contents: [
+              {
+                type: "text",
+                text: approvedDate,
               },
             ],
             alignItems: "flex-end",

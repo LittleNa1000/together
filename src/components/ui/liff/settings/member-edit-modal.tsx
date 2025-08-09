@@ -123,7 +123,11 @@ export default function MemberEditModal({
                 <input
                   className="mb-2 w-full rounded-xl border-2 border-gray-200 p-4 text-lg focus:border-orange-400 focus:outline-none"
                   value={limit}
-                  onChange={(e) => setLimit(parseFloat(e.target.value))}
+                  onChange={(e) => {
+                    const newLimit = parseFloat(e.target.value);
+                    if (isNaN(newLimit)) setLimit(0);
+                    else setLimit(newLimit);
+                  }}
                 />
                 {error && <p className="mb-4 text-sm text-red-500">{error}</p>}
                 <div className="mb-4 flex gap-2">
@@ -211,7 +215,7 @@ export default function MemberEditModal({
               <div>
                 <div className="mb-3 flex items-center gap-2">
                   <span className="font-semibold text-gray-800">
-                    ช่องทางการแจ้งเตือน
+                    การดำเนินการเมื่อโอนเงินเกินที่กำหนด
                   </span>
                 </div>
                 <select

@@ -75,6 +75,7 @@ export default function TransferMoneyPage() {
         data.phoneNumber,
         wallet.provider,
         ``,
+        wallet.balance,
         parser.getDevice().model,
         data.message,
       );

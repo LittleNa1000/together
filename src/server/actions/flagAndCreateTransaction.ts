@@ -5,6 +5,7 @@ import { db } from "../db";
 import { sentFlex } from "../line";
 import { formatDateTime } from "~/lib/utils";
 import { flagTransaction } from "~/lib/geniusAlgorithm";
+import { warningBubble } from "~/flex-messages/warning";
 
 async function flagAndCreateTransaction(
   amount: number,
@@ -12,6 +13,7 @@ async function flagAndCreateTransaction(
   to: string,
   provider: string,
   location: string,
+  balance: number,
   device?: string,
   message?: string,
 ) {
@@ -22,19 +24,29 @@ async function flagAndCreateTransaction(
         user: true,
       },
     });
-
-    const { status, type, reason } = flagTransaction(
+    let status = " ",
+      type = "",
+      reason = "";
+    const result = flagTransaction(
       amount,
       from,
       to,
       provider,
       location,
+      balance,
       device,
       message,
       walletWithUser?.user,
     );
+    status = result.status;
+    type = result.type;
+    reason = result.reason;
 
-    if (status === "approved" || !walletWithUser?.user.groupId) {
+    if (walletWithUser?.user.bypassBlock) {
+      status = "approved";
+    }
+
+    if (type === "" || !walletWithUser?.user.groupId) {
       return await db.transaction.create({
         data: {
           amount,
@@ -49,7 +61,7 @@ async function flagAndCreateTransaction(
       });
     }
 
-    const [transaction, adminusers] = await db.$transaction([
+    const [transaction, adminusers, group] = await db.$transaction([
       db.transaction.create({
         data: {
           amount,
@@ -69,28 +81,54 @@ async function flagAndCreateTransaction(
         },
         select: { userId: true, displayName: true },
       }),
+      db.group.findUnique({
+        where: { groupId: walletWithUser.user.groupId },
+        select: { groupId: true, holdDuration: true },
+      }),
     ]);
 
     let messageResponse = null;
     const adminDisplayNames = adminusers
       .map((user) => user.displayName)
       .join(", ");
-
-    messageResponse = await sentFlex(
-      walletWithUser.user.groupId,
-      approvalBubble(
-        amount,
-        formatDateTime(transaction.createdAt),
-        walletWithUser.user.displayName,
-        walletWithUser.user.limit,
-        to,
-        adminDisplayNames,
-        transaction.transactionId,
-        message,
-        ["คุณไม่เคยอนุมัติบัญชีปลายทางนี้มาก่อน", "test"],
-      ),
-      `${walletWithUser.user.displayName} ต้องการโอนเงิน ${amount} บาท โปรดตรวจสอบเพื่ออนุมัติหรือปฏิเสธ`,
+    const approvedDate = new Date(
+      transaction.createdAt.getTime() + (group?.holdDuration ?? 0) * 60 * 1000,
     );
+    const senderId =
+      walletWithUser.user.channel === "private" && adminusers[0]?.userId
+        ? adminusers[0].userId
+        : walletWithUser.user.groupId;
+    if (type === "limit" && !walletWithUser.user.bypassBlock) {
+      messageResponse = await sentFlex(
+        senderId,
+        approvalBubble(
+          amount,
+          formatDateTime(transaction.createdAt),
+          walletWithUser.user.displayName,
+          walletWithUser.user.limit,
+          to,
+          adminDisplayNames,
+          transaction.transactionId,
+          formatDateTime(approvedDate),
+          message,
+          ["คุณไม่เคยอนุมัติบัญชีปลายทางนี้มาก่อน"],
+        ),
+        `${walletWithUser.user.displayName} ต้องการโอนเงิน ${amount} บาท โปรดตรวจสอบเพื่ออนุมัติหรือปฏิเสธ`,
+      );
+    } else {
+      messageResponse = await sentFlex(
+        senderId,
+        warningBubble(
+          amount,
+          formatDateTime(transaction.createdAt),
+          walletWithUser.user.displayName,
+          to,
+          [...[reason], ...["คุณไม่เคยอนุมัติบัญชีปลายทางนี้มาก่อน"]],
+        ),
+        `${walletWithUser.user.displayName} โอนเงิน ${amount} บาท โปรดตรวจสอบ`,
+      );
+    }
+
     await db.$transaction([
       db.flag.create({
         data: {
