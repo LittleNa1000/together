@@ -42,7 +42,7 @@ export default function Header({ lineProfile, onGuidelinesClick }: HeaderProps) 
             />
           )}
           <span className="text-sm font-medium text-gray-800">
-            {lineProfile?.displayName ?? "พ่อ"}
+            {lineProfile?.displayName ?? "กำลังโหลด..."}
           </span>
         </div>
       </div>

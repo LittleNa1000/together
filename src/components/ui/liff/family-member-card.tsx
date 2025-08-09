@@ -16,8 +16,16 @@ export default function FamilyMemberCard({
   member,
   onClick,
 }: FamilyMemberCardProps) {
+  const getRiskLabel = (riskLevel: number) => {
+    const riskLevels = {
+      0: "ความเสี่ยงต่ำ",
+      1: "ความเสี่ยงสูง",
+      2: "ความเสี่ยงสูงมาก",
+    };
+    return riskLevels[riskLevel as keyof typeof riskLevels] || "ไม่ระบุ";
+  };
+
   const getStatusIcon = () => {
-    // ความเสี่ยงสูง, สูงมาก, ต่ำ
     if (member.riskLevel === 1) {
       return (
         <div className="flex h-5 w-5 items-center justify-center rounded-full bg-orange-100">
@@ -75,7 +83,7 @@ export default function FamilyMemberCard({
       </div>
 
       {/* White bottom section */}
-      <div className="absolute inset-x-0 bottom-0 rounded-t-2xl bg-white p-4">
+      <div className="absolute inset-x-0 bottom-0 bg-white p-4">
         <div className="space-y-1">
           <div>
             <p className="text-xs text-gray-600">โอนเงินสูงสุด</p>
@@ -83,7 +91,7 @@ export default function FamilyMemberCard({
           </div>
           <div className="flex items-center justify-between">
             <span className={`text-xs font-medium ${getRiskLevelColor()}`}>
-              {member.riskLevel}
+              {getRiskLabel(member.riskLevel)}
             </span>
             <div className="flex items-center gap-2">{getStatusIcon()}</div>
           </div>
