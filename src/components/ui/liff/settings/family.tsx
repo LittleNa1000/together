@@ -6,7 +6,7 @@ import {
   DialogFooter,
 } from "~/components/ui/dialog";
 import { Button } from "~/components/ui/button";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Share, X } from "lucide-react";
 import type { Group, User } from "@prisma/client";
 import updateGroup from "~/server/actions/updateGroup";
@@ -34,7 +34,7 @@ export default function FamilySettingsModal({
   user,
   onUpdate,
 }: FamilySettingsModalProps) {
-  const [cooldown, setCooldown] = useState(10);
+  const [cooldown, setCooldown] = useState(group?.holdDuration);
   const [showInfo, setShowInfo] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -51,6 +51,12 @@ export default function FamilySettingsModal({
     onUpdate(updatedGroup);
     setIsSubmitting(false);
   };
+
+  useEffect(() => {
+    if (group) {
+      setCooldown(group.holdDuration);
+    }
+  }, [group]);
 
   return (
     <>

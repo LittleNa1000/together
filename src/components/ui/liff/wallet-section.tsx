@@ -21,7 +21,7 @@ export default function WalletSection({
   const redirectToTransfer = () => {
     if (!liff) return;
     liff.openWindow({
-      url: `${process.env.NEXT_PUBLIC_URL}/truewallet/transfer`,
+      url: `${process.env.NEXT_PUBLIC_URL}/truewallet`,
       external: true,
     });
   };

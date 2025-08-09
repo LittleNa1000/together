@@ -130,7 +130,7 @@ export default function MemberEditModal({
                   }}
                 />
                 {error && <p className="mb-4 text-sm text-red-500">{error}</p>}
-                <div className="mb-4 flex gap-2">
+                <div className="mb-4 flex flex-wrap gap-2">
                   {limitQuickOptions.map((val) => (
                     <Button
                       key={val.value}

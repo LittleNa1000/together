@@ -23,7 +23,7 @@ export const welcomeBubble = (groupId: string): messagingApi.FlexContainer => ({
       },
       {
         type: "image",
-        url: `${process.env.NEXT_PUBLIC_URL}/together.jpg`,
+        url: "https://together-pi.vercel.app/together.jpg",
       },
       {
         type: "box",
