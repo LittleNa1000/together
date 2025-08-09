@@ -3,7 +3,7 @@
 import type { User } from "@prisma/client";
 import { db } from "../db";
 
-async function updateUser(member: User, data: Partial<User>, updater: User) {
+async function updateMember(member: User, data: Partial<User>, updater: User) {
   if (updater.role === "member" || updater.groupId !== member.groupId) {
     throw new Error("You do not have permission to update this user.");
   }
@@ -18,4 +18,4 @@ async function updateUser(member: User, data: Partial<User>, updater: User) {
   return user;
 }
 
-export default updateUser;
+export default updateMember;

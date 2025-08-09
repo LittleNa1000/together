@@ -9,7 +9,7 @@ import { Button } from "~/components/ui/button";
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import type { User } from "@prisma/client";
-import updateUser from "~/server/actions/updateUser";
+import updateMember from "~/server/actions/updateMember";
 
 interface MemberEditModalProps {
   open: boolean;
@@ -48,8 +48,8 @@ export default function MemberEditModal({
   const onSubmit = async () => {
     if (!member || !user) return;
     setIsSubmitting(true);
-    const updatedUser = await updateUser(member, { limit, role }, user);
-    onUpdate(updatedUser);
+    const updatedMember = await updateMember(member, { limit, role }, user);
+    onUpdate(updatedMember);
     setIsSubmitting(false);
   };
 
@@ -148,27 +148,22 @@ export default function MemberEditModal({
                   ))}
                 </select>
               </div>
-
-              <div className="border-t pt-6 text-center">
-                <div className="mb-4 font-semibold text-red-600">
-                  ลบสมาชิกออกจากกระเป๋า
-                </div>
-                <Button
-                  type="button"
-                  className="h-14 w-full rounded-xl bg-red-500 text-lg font-medium text-white hover:bg-red-600"
-                  onClick={() => onRemove && onRemove(member.userId)}
-                >
-                  ลบสมาชิก
-                </Button>
-              </div>
             </div>
-            <DialogFooter className="pt-6">
+            <DialogFooter className="flex-col pt-6">
               <Button
                 onClick={onSubmit}
                 disabled={isSubmitting}
                 className="h-14 w-full rounded-xl bg-blue-600 text-lg font-medium text-white hover:bg-blue-700 disabled:bg-gray-300 disabled:text-gray-500"
               >
                 บันทึก
+              </Button>
+              <Button
+                type="button"
+                variant="link"
+                className="h-14 w-full rounded-xl text-lg font-medium text-red-600"
+                onClick={() => onRemove && onRemove(member.userId)}
+              >
+                ลบสมาชิกออกจากกลุ่ม
               </Button>
             </DialogFooter>
           </div>

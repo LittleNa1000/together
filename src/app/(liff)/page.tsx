@@ -15,6 +15,7 @@ import Header from "~/components/ui/liff/header";
 import WalletSection from "~/components/ui/liff/wallet-section";
 import FamilySection from "~/components/ui/liff/family-section";
 import { inviteBubble } from "~/flex-messages/invite";
+import updateMember from "~/server/actions/updateMember";
 
 export default function HomePage({
   searchParams,
@@ -134,8 +135,16 @@ export default function HomePage({
         open={memberModalOpen}
         onClose={() => setMemberModalOpen(false)}
         member={selectedMember}
-        onRemove={() => {
-          // TODO: Remove logic here
+        onRemove={async () => {
+          if (!selectedMember || !user) return;
+          await updateMember(
+            selectedMember,
+            { limit: 0, role: "member", groupId: null },
+            user,
+          );
+          setFamilyMembers((prev) =>
+            prev.filter((m) => m.userId !== selectedMember.userId),
+          );
           setMemberModalOpen(false);
         }}
         onUpdate={(member) => {
@@ -185,7 +194,7 @@ export default function HomePage({
         {/* Family Section */}
         <FamilySection
           groupName={group?.groupName}
-          memberCount={group?.count ?? undefined}
+          memberCount={familyMembers.length}
           familyMembers={familyMembers}
           onMemberClick={handleMemberClick}
           onSettingsClick={handleFamilySettingsClick}

@@ -87,7 +87,9 @@ export default function FamilyMemberCard({
         <div className="space-y-1">
           <div>
             <p className="text-xs text-gray-600">โอนเงินสูงสุด</p>
-            <p className="text-sm font-bold text-gray-800">{member.limit} ฿</p>
+            <p className="text-sm font-bold text-gray-800">
+              {member.limit > 0 ? `${member.limit} ฿` : "ไม่มี"}
+            </p>
           </div>
           <div className="flex items-center justify-between">
             <span className={`text-xs font-medium ${getRiskLevelColor()}`}>

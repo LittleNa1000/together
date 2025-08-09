@@ -5,6 +5,8 @@ import "swiper/css";
 import "swiper/css/pagination";
 import type { Wallet } from "@prisma/client";
 import Image from "next/image";
+import { BanknoteArrowDown } from "lucide-react";
+import { useLiff } from "~/providers/liff-provider";
 
 interface WalletSectionProps {
   wallets: Wallet[];
@@ -15,6 +17,15 @@ export default function WalletSection({
   wallets,
   onAddWallet,
 }: WalletSectionProps) {
+  const { liff } = useLiff();
+  const redirectToTransfer = () => {
+    if (!liff) return;
+    liff.openWindow({
+      url: `${process.env.NEXT_PUBLIC_URL}/truewallet/transfer`,
+      external: true,
+    });
+  };
+
   return (
     <div className="animate-in slide-in-from-bottom-2 rounded-2xl bg-white p-4 shadow-sm duration-500">
       <h2 className="mb-4 text-lg font-semibold text-gray-800">
@@ -46,6 +57,16 @@ export default function WalletSection({
                 {/* <p className="font-medium text-gray-800">Wallet</p> */}
                 <p className="font-medium text-gray-800">{wallet.number}</p>
               </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="ml-auto border-orange-300 text-orange-600 hover:bg-orange-50"
+                onClick={redirectToTransfer}
+              >
+                <BanknoteArrowDown className="mr-1 h-4 w-4" />
+                โอนเงิน
+              </Button>
             </div>
           </SwiperSlide>
         ))}
