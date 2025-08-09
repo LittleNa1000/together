@@ -19,8 +19,10 @@ export default function BindTrueWalletAccount({
   const [localWallet, setLocalWallet] = useState<LocalWallet | null>(null);
 
   useEffect(() => {
-    const wallet = localStorageUtil.get<LocalWallet>("trueWallet");
-    setLocalWallet(wallet);
+    setTimeout(() => {
+      const wallet = localStorageUtil.get<LocalWallet>("trueWallet");
+      setLocalWallet(wallet);
+    }, 0);
   }, []);
 
   const onClickBindTrueWallet = async () => {
@@ -65,7 +67,7 @@ export default function BindTrueWalletAccount({
                   TrueMoney Wallet
                 </div>
                 <div className="text-sm text-gray-600">
-                  {localWallet?.number}
+                  {localWallet?.number ?? "กำลังโหลด..."}
                 </div>
               </div>
             </div>
