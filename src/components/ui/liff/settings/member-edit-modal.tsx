@@ -22,14 +22,24 @@ interface MemberEditModalProps {
 
 const roles = [
   { label: "สมาชิก", value: "member" },
-  { label: "ผู้ดูแล", value: "admin" },
+  { label: "แอดมิน", value: "admin" },
   { label: "เจ้าของ", value: "owner" },
 ];
 const limitQuickOptions = [
-  { label: "5000", value: 5000 },
+  { label: "1000\n(เหมาะกับเด็ก)", value: 1000 },
+  { label: "2500\n(เหมาะกับผู้สูงวัย)", value: 2500 },
   { label: "10000", value: 10000 },
-  { label: "50000", value: 50000 },
   { label: "ไม่มี", value: 0 },
+];
+
+const channels = [
+  { label: "กลุ่ม", value: "group" },
+  { label: "แชทส่วนตัวของแอดมิน", value: "private" },
+];
+
+const bypassBlocks = [
+  { label: "บล๊อกและรอจนกว่าจะอนุมัติ", value: "false" },
+  { label: "ไม่บล๊อก แค่แจ้งเตือน", value: "true" },
 ];
 
 export default function MemberEditModal({
@@ -42,6 +52,10 @@ export default function MemberEditModal({
 }: MemberEditModalProps) {
   const [limit, setLimit] = useState(member?.limit);
   const [role, setRole] = useState(member?.role);
+  const [channel, setChannel] = useState(member?.channel);
+  const [bypassBlock, setBypassBlock] = useState(
+    member?.bypassBlock ? "true " : "false",
+  );
   const [showInfo, setShowInfo] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -49,12 +63,16 @@ export default function MemberEditModal({
   const onSubmit = async () => {
     if (!member || !user) return;
     setIsSubmitting(true);
-    if (limit && limit > 0 && limit < 2000) {
-      setError("การตั้ง Limit ขั้นต่ำคือ 2000 บาท");
+    if (limit && limit > 0 && limit < 500) {
+      setError("การตั้ง Limit ขั้นต่ำคือ 500 บาท");
       setIsSubmitting(false);
       return;
     }
-    const updatedMember = await updateMember(member, { limit, role }, user);
+    const updatedMember = await updateMember(
+      member,
+      { limit, role, channel, bypassBlock: bypassBlock === "true" },
+      user,
+    );
     onUpdate(updatedMember);
     setIsSubmitting(false);
   };
@@ -63,6 +81,8 @@ export default function MemberEditModal({
     if (member) {
       setLimit(member.limit);
       setRole(member.role);
+      setChannel(member.channel);
+      setBypassBlock(member.bypassBlock ? "true" : "false");
     }
   }, [member]);
 
@@ -111,10 +131,10 @@ export default function MemberEditModal({
                     <Button
                       key={val.value}
                       type="button"
-                      className={`h-12 rounded-xl border-2 ${
+                      className={`h-12 rounded-xl border-2 whitespace-break-spaces ${
                         limit === val.value
                           ? "border-gray-800 bg-gray-800 text-white"
-                          : "border-gray-200 bg-white text-gray-800 hover:border-gray-300"
+                          : "border-gray-200 bg-white text-gray-800 hover:border-gray-300 hover:text-white"
                       }`}
                       onClick={() => setLimit(val.value)}
                     >
@@ -148,9 +168,67 @@ export default function MemberEditModal({
                     paddingRight: "2.5rem",
                   }}
                 >
-                  {roles.map((role) => (
-                    <option key={role.value} value={role.value}>
-                      {role.label}
+                  {roles.map(
+                    (role) =>
+                      !(
+                        user &&
+                        user.role !== "owner" &&
+                        role.value === "owner"
+                      ) && (
+                        <option key={role.value} value={role.value}>
+                          {role.label}
+                        </option>
+                      ),
+                  )}
+                </select>
+              </div>
+
+              <div>
+                <div className="mb-3 flex items-center gap-2">
+                  <span className="font-semibold text-gray-800">
+                    ช่องทางการแจ้งเตือน
+                  </span>
+                </div>
+                <select
+                  className="w-full appearance-none rounded-xl border-2 border-gray-200 bg-white p-4 focus:border-orange-400 focus:outline-none"
+                  value={channel}
+                  onChange={(e) => setChannel(e.target.value)}
+                  style={{
+                    backgroundImage: `url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e")`,
+                    backgroundPosition: "right 0.75rem center",
+                    backgroundRepeat: "no-repeat",
+                    backgroundSize: "1.5em 1.5em",
+                    paddingRight: "2.5rem",
+                  }}
+                >
+                  {channels.map((channel) => (
+                    <option key={channel.value} value={channel.value}>
+                      {channel.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <div className="mb-3 flex items-center gap-2">
+                  <span className="font-semibold text-gray-800">
+                    ช่องทางการแจ้งเตือน
+                  </span>
+                </div>
+                <select
+                  className="w-full appearance-none rounded-xl border-2 border-gray-200 bg-white p-4 focus:border-orange-400 focus:outline-none"
+                  value={bypassBlock}
+                  onChange={(e) => setBypassBlock(e.target.value)}
+                  style={{
+                    backgroundImage: `url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e")`,
+                    backgroundPosition: "right 0.75rem center",
+                    backgroundRepeat: "no-repeat",
+                    backgroundSize: "1.5em 1.5em",
+                    paddingRight: "2.5rem",
+                  }}
+                >
+                  {bypassBlocks.map((bypassBlock) => (
+                    <option key={bypassBlock.value} value={bypassBlock.value}>
+                      {bypassBlock.label}
                     </option>
                   ))}
                 </select>

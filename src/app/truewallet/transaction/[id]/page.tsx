@@ -151,7 +151,7 @@ const TransactionApprovalPage = () => {
             {/* Transaction ID */}
             <div className="flex items-center justify-between border-b border-gray-100 py-3">
               <span className="text-gray-600">Transaction ID</span>
-              <span className="font-mono text-sm text-gray-600">
+              <span className="text-end font-mono text-sm text-gray-600">
                 {transaction?.transactionId}
               </span>
             </div>
