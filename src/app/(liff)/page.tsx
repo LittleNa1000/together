@@ -14,6 +14,7 @@ import RiskAlertBanner from "~/components/ui/liff/risk-alert-banner";
 import Header from "~/components/ui/liff/header";
 import WalletSection from "~/components/ui/liff/wallet-section";
 import FamilySection from "~/components/ui/liff/family-section";
+import { inviteBubble } from "~/flex-messages/invite";
 
 export default function HomePage({
   searchParams,
@@ -88,51 +89,12 @@ export default function HomePage({
         console.error("Error fetching family members:", error);
       }
     };
+    // TODO: combine these two into a single action
     if (user?.groupId) {
       void fetchGroup(user.groupId);
       void fetchFamilyMembers(user.groupId);
     }
   }, [user]);
-
-  // Mock data for family members
-  // const familyMembers = [
-  //   {
-  //     id: 1,
-  //     name: "ลูกสาว",
-  //     balance: "6,500 ฿",
-  //     avatar:
-  //       "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face",
-  //     hasAlert: false,
-  //     riskLevel: "ความเสี่ยงต่ำ",
-  //   },
-  //   {
-  //     id: 2,
-  //     name: "พ่อ",
-  //     balance: "22,500 ฿",
-  //     avatar:
-  //       "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face",
-  //     hasAlert: false,
-  //     riskLevel: "ความเสี่ยงต่ำ",
-  //   },
-  //   {
-  //     id: 3,
-  //     name: "แม่",
-  //     balance: "16,500 ฿",
-  //     avatar:
-  //       "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop&crop=face",
-  //     hasAlert: false,
-  //     riskLevel: "ความเสี่ยงต่ำ",
-  //   },
-  //   {
-  //     id: 4,
-  //     name: "อาม่า",
-  //     balance: "6,500 ฿",
-  //     avatar:
-  //       "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&h=100&fit=crop&crop=face",
-  //     hasAlert: true,
-  //     riskLevel: "ความเสี่ยงสูง",
-  //   },
-  // ];
 
   const redirectToTrueWallet = () => {
     liff?.openWindow({
@@ -145,11 +107,14 @@ export default function HomePage({
     setSelectedMember(member);
     setMemberModalOpen(true);
   };
+
   const inviteToGroup = () => {
+    if (!group) return;
     void liff?.shareTargetPicker([
       {
-        type: "text",
-        text: `เชิญสมาชิกเข้ากลุ่ม ${group?.groupName} ของเรา!`,
+        type: "flex",
+        contents: inviteBubble(group.groupName, group.groupId),
+        altText: `เชิญสมาชิกเข้ากลุ่ม ${group.groupName} ของเรา!`,
       },
     ]);
   };
@@ -173,6 +138,13 @@ export default function HomePage({
           // TODO: Remove logic here
           setMemberModalOpen(false);
         }}
+        onUpdate={(member) => {
+          setFamilyMembers((prev) =>
+            prev.map((m) => (m.userId === member.userId ? member : m)),
+          );
+          setMemberModalOpen(false);
+        }}
+        user={user}
       />
       <FamilySettingsModal
         open={familyModalOpen}
