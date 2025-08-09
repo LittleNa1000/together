@@ -16,6 +16,7 @@ import WalletSection from "~/components/ui/liff/wallet-section";
 import FamilySection from "~/components/ui/liff/family-section";
 import { inviteBubble } from "~/flex-messages/invite";
 import updateMember from "~/server/actions/updateMember";
+import findGroupDataByGroupId from "~/server/actions/findGroupData";
 
 export default function HomePage({
   searchParams,
@@ -80,26 +81,17 @@ export default function HomePage({
 
   // Fetch group and family members
   useEffect(() => {
-    const fetchGroup = async (groupId: string) => {
+    const fetchGroupData = async (groupId: string) => {
       try {
-        const groupData = await findGroupById(groupId);
-        setGroup(groupData);
+        const { group, users } = await findGroupDataByGroupId(groupId);
+        setGroup(group);
+        setFamilyMembers(users);
       } catch (error) {
         console.error("Error fetching Group:", error);
       }
     };
-    const fetchFamilyMembers = async (groupId: string) => {
-      try {
-        const users = await findUsersByGroupId(groupId);
-        setFamilyMembers(users);
-      } catch (error) {
-        console.error("Error fetching family members:", error);
-      }
-    };
-    // TODO: combine these two into a single action
     if (user?.groupId) {
-      void fetchGroup(user.groupId);
-      void fetchFamilyMembers(user.groupId);
+      void fetchGroupData(user.groupId);
     }
   }, [user]);
 
