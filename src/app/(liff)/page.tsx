@@ -7,7 +7,7 @@ import findWalletsByUserId from "~/server/actions/findWalletsByUserId";
 import joinOrCreateGroup from "~/server/actions/joinOrCreateGroup";
 import findGroupById from "~/server/actions/findGroupById";
 import findUsersByGroupId from "~/server/actions/findUsersByGroupId";
-import MemberEditModal from "~/components/ui/liff/settings/wallet";
+import MemberEditModal from "~/components/ui/liff/settings/member-edit-modal";
 import FamilySettingsModal from "~/components/ui/liff/settings/family";
 import GuidelinesModal from "~/components/ui/liff/guidelines-modal";
 import RiskAlertBanner from "~/components/ui/liff/risk-alert-banner";
