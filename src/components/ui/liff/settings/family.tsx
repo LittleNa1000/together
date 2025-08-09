@@ -8,20 +8,49 @@ import {
 import { Button } from "~/components/ui/button";
 import { useState } from "react";
 import { Share, X } from "lucide-react";
+import type { Group, User } from "@prisma/client";
+import updateGroup from "~/server/actions/updateGroup";
 
 interface FamilySettingsModalProps {
   open: boolean;
   onClose: () => void;
   onClickShare: () => void;
+  group: Group | null;
+  user: User | null;
+  onUpdate: (group: Group) => void;
 }
+
+const cooldownOptions = [
+  { label: "10 นาที", value: 10 },
+  { label: "30 นาที", value: 30 },
+  { label: "1 ชั่วโมง", value: 60 },
+];
 
 export default function FamilySettingsModal({
   open,
   onClose,
   onClickShare,
+  group,
+  user,
+  onUpdate,
 }: FamilySettingsModalProps) {
-  const [cooldown, setCooldown] = useState("10 นาที");
+  const [cooldown, setCooldown] = useState(10);
   const [showInfo, setShowInfo] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const onSubmit = async () => {
+    console.log("cooldown:", cooldown);
+
+    if (!group || !user) return;
+    setIsSubmitting(true);
+    const updatedGroup = await updateGroup(
+      group,
+      { holdDuration: cooldown },
+      user,
+    );
+    onUpdate(updatedGroup);
+    setIsSubmitting(false);
+  };
 
   return (
     <>
@@ -47,7 +76,9 @@ export default function FamilySettingsModal({
                 </div>
                 <input
                   className="mb-4 w-full rounded-xl border-2 border-gray-200 p-4 text-lg focus:border-orange-400 focus:outline-none"
-                  value={"ครอบครัวของฉัน"}
+                  value={group?.groupName ?? "ครอบครัวของฉัน"}
+                  readOnly
+                  disabled
                 />
               </div>
 
@@ -66,7 +97,7 @@ export default function FamilySettingsModal({
                 <select
                   className="w-full appearance-none rounded-xl border-2 border-gray-200 bg-white p-4 focus:border-orange-400 focus:outline-none"
                   value={cooldown}
-                  onChange={(e) => setCooldown(e.target.value)}
+                  onChange={(e) => setCooldown(parseInt(e.target.value))}
                   style={{
                     backgroundImage: `url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e")`,
                     backgroundPosition: "right 0.75rem center",
@@ -75,9 +106,11 @@ export default function FamilySettingsModal({
                     paddingRight: "2.5rem",
                   }}
                 >
-                  <option>10 นาที</option>
-                  <option>30 นาที</option>
-                  <option>1 ชั่วโมง</option>
+                  {cooldownOptions.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
                 </select>
               </div>
 
@@ -101,7 +134,11 @@ export default function FamilySettingsModal({
               </div>
             </div>
             <DialogFooter className="pt-6">
-              <Button className="h-14 w-full rounded-xl bg-blue-600 text-lg font-medium text-white hover:bg-blue-700">
+              <Button
+                className="h-14 w-full rounded-xl bg-blue-600 text-lg font-medium text-white hover:bg-blue-700 disabled:bg-gray-300 disabled:text-gray-500"
+                onClick={onSubmit}
+                disabled={isSubmitting}
+              >
                 บันทึก
               </Button>
             </DialogFooter>

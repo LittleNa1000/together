@@ -159,6 +159,12 @@ export default function HomePage({
         open={familyModalOpen}
         onClose={() => setFamilyModalOpen(false)}
         onClickShare={inviteToGroup}
+        group={group}
+        user={user}
+        onUpdate={(updatedGroup) => {
+          setGroup(updatedGroup);
+          setFamilyModalOpen(false);
+        }}
       />
       <GuidelinesModal
         open={showGuidelines}
