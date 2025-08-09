@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, use } from "react";
+import "swiper/css";
+import "swiper/css/pagination";
 import type { Group, User, Wallet } from "@prisma/client";
 import { useLiff } from "~/providers/liff-provider";
-import { useSearchParams } from "next/navigation";
 import findWalletsByUserId from "~/server/actions/findWalletsByUserId";
 import joinOrCreateGroup from "~/server/actions/joinOrCreateGroup";
 import findGroupById from "~/server/actions/findGroupById";
@@ -16,11 +17,19 @@ import Header from "~/components/ui/liff/header";
 import WalletSection from "~/components/ui/liff/wallet-section";
 import FamilySection from "~/components/ui/liff/family-section";
 
-export default function Dashboard() {
+export default function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const [wallets, setWallets] = useState<Wallet[]>([]);
   const [group, setGroup] = useState<Group | null>(null);
   const { liff, lineProfile, user, updateUser } = useLiff();
-  const searchParams = useSearchParams();
+  const values = use(searchParams);
+  function resolve(key: string) {
+    const value = values[key];
+    return Array.isArray(value) ? value[0] : value;
+  }
 
   // Modal states
   const [memberModalOpen, setMemberModalOpen] = useState(false);
@@ -50,10 +59,10 @@ export default function Dashboard() {
         console.error("Error join or create group:", error);
       }
     };
-    const groupId = searchParams.get("groupId");
+    const groupId = resolve("groupId");
     if (!(user && groupId && user.groupId !== groupId)) return;
     void joinGroup(user, groupId);
-  }, [user, searchParams, updateUser]);
+  }, [user, updateUser]);
 
   // Fetch wallets
   useEffect(() => {
@@ -140,9 +149,17 @@ export default function Dashboard() {
     });
   };
 
-  const handleMemberClick = (member: typeof familyMembers[0]) => {
+  const handleMemberClick = (member: (typeof familyMembers)[0]) => {
     setSelectedMember(member);
     setMemberModalOpen(true);
+  };
+  const inviteToGroup = () => {
+    void liff?.shareTargetPicker([
+      {
+        type: "text",
+        text: `เชิญสมาชิกเข้ากลุ่ม ${group?.groupName} ของเรา!`,
+      },
+    ]);
   };
 
   const handleFamilySettingsClick = () => {
@@ -175,20 +192,21 @@ export default function Dashboard() {
       />
 
       {/* Header */}
-      <Header 
-        lineProfile={lineProfile ? {
-          pictureUrl: lineProfile.pictureUrl,
-          displayName: lineProfile.displayName
-        } : undefined}
+      <Header
+        lineProfile={
+          lineProfile
+            ? {
+                pictureUrl: lineProfile.pictureUrl,
+                displayName: lineProfile.displayName,
+              }
+            : undefined
+        }
         onGuidelinesClick={handleGuidelinesClick}
       />
 
       <div className="space-y-4 p-4">
         {/* Wallet Section */}
-        <WalletSection 
-          wallets={wallets} 
-          onAddWallet={redirectToTrueWallet}
-        />
+        <WalletSection wallets={wallets} onAddWallet={redirectToTrueWallet} />
 
         {/* Risk Alert Banner */}
         {showRiskBanner && (
@@ -201,7 +219,7 @@ export default function Dashboard() {
 
         {/* Family Section */}
         <FamilySection
-          groupName={group?.name}
+          groupName={group?.groupName}
           memberCount={group?.count ?? undefined}
           familyMembers={familyMembers}
           onMemberClick={handleMemberClick}

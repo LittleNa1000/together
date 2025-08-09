@@ -194,7 +194,7 @@ export default function TransferMoneyPage() {
                         </p>
                       </div>
                     </div>
-                    <Button
+                    {/* <Button
                       type="button"
                       variant="outline"
                       size="sm"
@@ -202,7 +202,7 @@ export default function TransferMoneyPage() {
                     >
                       <ArrowUp className="mr-1 h-4 w-4" />
                       Top Up
-                    </Button>
+                    </Button> */}
                   </div>
                 </div>
 
