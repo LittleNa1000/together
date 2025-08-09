@@ -26,9 +26,8 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { localStorageUtil } from "~/lib/localStorage";
+import { localStorageUtil, START_BALANCE } from "~/lib/localStorage";
 import type { LocalWallet } from "~/lib/types";
-import { START_BALANCE } from "./layout";
 
 export default function MobileWalletApp() {
   const [showBalance, setShowBalance] = useState(true);

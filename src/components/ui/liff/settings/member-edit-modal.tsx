@@ -44,10 +44,16 @@ export default function MemberEditModal({
   const [role, setRole] = useState(member?.role);
   const [showInfo, setShowInfo] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const onSubmit = async () => {
     if (!member || !user) return;
     setIsSubmitting(true);
+    if (limit && limit > 0 && limit < 2000) {
+      setError("การตั้ง Limit ขั้นต่ำคือ 2000 บาท");
+      setIsSubmitting(false);
+      return;
+    }
     const updatedMember = await updateMember(member, { limit, role }, user);
     onUpdate(updatedMember);
     setIsSubmitting(false);
@@ -95,10 +101,11 @@ export default function MemberEditModal({
                   การโอนเงินสูงสุดต่อครั้ง
                 </div>
                 <input
-                  className="mb-4 w-full rounded-xl border-2 border-gray-200 p-4 text-lg focus:border-orange-400 focus:outline-none"
+                  className="mb-2 w-full rounded-xl border-2 border-gray-200 p-4 text-lg focus:border-orange-400 focus:outline-none"
                   value={limit}
                   onChange={(e) => setLimit(parseFloat(e.target.value))}
                 />
+                {error && <p className="mb-4 text-sm text-red-500">{error}</p>}
                 <div className="mb-4 flex gap-2">
                   {limitQuickOptions.map((val) => (
                     <Button

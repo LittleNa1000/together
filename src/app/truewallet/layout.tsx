@@ -1,11 +1,9 @@
 "use client";
 
 import { useEffect } from "react";
-import { localStorageUtil } from "~/lib/localStorage";
+import { localStorageUtil, START_BALANCE } from "~/lib/localStorage";
 import { type LocalWallet } from "~/lib/types";
 import { generatePhoneNumber } from "~/lib/utils";
-
-export const START_BALANCE = 100000;
 
 export default function Layout({
   children,

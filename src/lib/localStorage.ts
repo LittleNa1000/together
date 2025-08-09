@@ -28,3 +28,5 @@ export const localStorageUtil = {
     }
   },
 };
+
+export const START_BALANCE = 100000;

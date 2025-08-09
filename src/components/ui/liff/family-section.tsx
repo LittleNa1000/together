@@ -6,8 +6,8 @@ interface FamilySectionProps {
   groupName?: string;
   memberCount?: number;
   familyMembers: User[];
-  onMemberClick: (member: User) => void;
-  onSettingsClick: () => void;
+  onMemberClick?: (member: User) => void;
+  onSettingsClick?: () => void;
 }
 
 export default function FamilySection({
@@ -44,7 +44,7 @@ export default function FamilySection({
           >
             <FamilyMemberCard
               member={member}
-              onClick={() => onMemberClick(member)}
+              onClick={() => onMemberClick && onMemberClick(member)}
             />
           </div>
         ))}

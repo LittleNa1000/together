@@ -196,8 +196,12 @@ export default function HomePage({
           groupName={group?.groupName}
           memberCount={familyMembers.length}
           familyMembers={familyMembers}
-          onMemberClick={handleMemberClick}
-          onSettingsClick={handleFamilySettingsClick}
+          onMemberClick={
+            user?.role !== "member" ? handleMemberClick : undefined
+          }
+          onSettingsClick={
+            user?.role !== "member" ? handleFamilySettingsClick : undefined
+          }
         />
       </div>
     </div>
