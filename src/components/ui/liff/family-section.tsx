@@ -8,6 +8,7 @@ interface FamilySectionProps {
   familyMembers: User[];
   onMemberClick?: (member: User) => void;
   onSettingsClick?: () => void;
+  isLoaded: boolean; // Optional prop to indicate if data is loaded
 }
 
 export default function FamilySection({
@@ -16,7 +17,27 @@ export default function FamilySection({
   familyMembers,
   onMemberClick,
   onSettingsClick,
+  isLoaded,
 }: FamilySectionProps) {
+  if (!isLoaded) {
+    return (
+      <div className="animate-in slide-in-from-bottom-2 rounded-2xl bg-white p-4 shadow-sm delay-200 duration-500">
+        <p className="animate-pulse text-center text-gray-500">รอสักครู่...</p>
+      </div>
+    );
+  }
+
+  if (isLoaded && familyMembers.length === 0) {
+    return (
+      <div className="animate-in slide-in-from-bottom-2 rounded-2xl bg-white p-4 shadow-sm delay-200 duration-500">
+        <p className="text-center text-gray-500">คุณยังไม่อยู่ในกลุ่ม</p>
+        <p className="text-center text-gray-500">
+          ดึง Together เข้ากลุ่มไลน์ และเริ่มใช้งานเลย!
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="animate-in slide-in-from-bottom-2 rounded-2xl bg-white p-4 shadow-sm delay-200 duration-500">
       <div className="mb-4 flex items-center justify-between">

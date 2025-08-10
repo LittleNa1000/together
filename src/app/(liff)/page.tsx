@@ -5,8 +5,6 @@ import type { Group, User, Wallet } from "@prisma/client";
 import { useLiff } from "~/providers/liff-provider";
 import findWalletsByUserId from "~/server/actions/findWalletsByUserId";
 import joinOrCreateGroup from "~/server/actions/joinOrCreateGroup";
-import findGroupById from "~/server/actions/findGroupById";
-import findUsersByGroupId from "~/server/actions/findUsersByGroupId";
 import MemberEditModal from "~/components/ui/liff/settings/member-edit-modal";
 import FamilySettingsModal from "~/components/ui/liff/settings/family";
 import GuidelinesModal from "~/components/ui/liff/guidelines-modal";
@@ -39,6 +37,7 @@ export default function HomePage({
   const [familyModalOpen, setFamilyModalOpen] = useState(false);
   const [showGuidelines, setShowGuidelines] = useState(false);
   const [showRiskBanner, setShowRiskBanner] = useState(true);
+  const [isLoaded, setIsLoaded] = useState(false);
   const riskMember = useMemo(() => {
     if (!familyMembers.length) return null;
     return familyMembers.reduce((max, member) =>
@@ -86,12 +85,15 @@ export default function HomePage({
         const { group, users } = await findGroupDataByGroupId(groupId);
         setGroup(group);
         setFamilyMembers(users);
+        setIsLoaded(true);
       } catch (error) {
         console.error("Error fetching Group:", error);
       }
     };
     if (user?.groupId) {
       void fetchGroupData(user.groupId);
+    } else if (user) {
+      setIsLoaded(true); // If no group, still set loaded to true
     }
   }, [user]);
 
@@ -206,6 +208,7 @@ export default function HomePage({
           onSettingsClick={
             user?.role !== "member" ? handleFamilySettingsClick : undefined
           }
+          isLoaded={isLoaded}
         />
       </div>
     </div>
